@@ -4,7 +4,7 @@ import { DATABASE, type Database } from '../../infrastructure/database/token';
 import { insertedRow } from '../../infrastructure/database/rows';
 import { weight } from './schema';
 import { WeightEntryDraft, WeightEntryRecord } from './type';
-import { roundToOneDecimal } from './utils';
+import { roundToOneDecimal } from './round-to-one-decimal';
 
 @Injectable()
 export class WeightRepository {

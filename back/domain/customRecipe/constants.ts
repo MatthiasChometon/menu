@@ -3,13 +3,6 @@
 // both, strict enough to keep anything else out of the ingredients column.
 export const FOOD_ID = /^[A-Za-z0-9][A-Za-z0-9-]{0,63}$/;
 
-// Tells a custom food's id apart from a site catalogue one, so an ingredient
-// can be checked against its owner only when it needs to be: the site
-// catalogue is not a table this API can look up.
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-export const isCustomFoodId = (foodId: string): boolean => UUID.test(foodId);
-
 export const customRecipeConstraints = (): {
   maxNameLength: number;
   maxItems: number;
@@ -29,3 +22,8 @@ export const customRecipeConstraints = (): {
   maxGramsPerIngredient: 5000,
   maxPrepMinutes: 600,
 });
+
+// Tells a custom food's id apart from a site catalogue one, so an ingredient
+// can be checked against its owner only when it needs to be: the site
+// catalogue is not a table this API can look up.
+export const CUSTOM_FOOD_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

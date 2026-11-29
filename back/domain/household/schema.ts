@@ -1,5 +1,10 @@
 import { index, integer, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
-import { Appetite, DailyActivity, Goal, Sex, StarchQuality, TrainingType } from '../profile/enum';
+import { Appetite } from '../profile/enum/appetite';
+import { DailyActivity } from '../profile/enum/daily-activity';
+import { Goal } from '../profile/enum/goal';
+import { Sex } from '../profile/enum/sex';
+import { StarchQuality } from '../profile/enum/starch-quality';
+import { TrainingType } from '../profile/enum/training-type';
 import { user } from '../user/schema';
 
 // Somebody the account holder cooks for. Not an account: these are cards their

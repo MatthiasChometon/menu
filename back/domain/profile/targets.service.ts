@@ -1,20 +1,23 @@
 import { Injectable } from '@nestjs/common';
-import { DailyActivity, Goal, StarchQuality, TrainingType } from './enum';
-import { NutritionTargets } from './model';
-import { Measurements } from './type';
+import { DailyActivity } from './enum/daily-activity';
+import { Goal } from './enum/goal';
+import { StarchQuality } from './enum/starch-quality';
+import { TrainingType } from './enum/training-type';
 import {
   dailyActivityBase,
   fatPerKg,
+  FAT_SHARE_OF_REMAINING_KCAL,
   fiberPerThousandKcal,
   goalCalorieAdjustments,
+  KCAL_PER_GRAM,
   maxActivityFactor,
   maxProteinShareOfKcal,
   proteinPerKg,
-  restingEnergy,
   trainingIncrementPerSession,
-} from './utils';
-
-const KCAL_PER_GRAM = { protein: 4, fat: 9, carbs: 4 };
+} from './constants';
+import { NutritionTargets } from './model';
+import { restingEnergy } from './rules/resting-energy';
+import { Measurements } from './type';
 
 @Injectable()
 export class NutritionTargetsService {
@@ -33,7 +36,8 @@ export class NutritionTargetsService {
     const fat = this.fatFor(kcal, weightKg, protein);
     // Carbohydrates take whatever calories protein and fat leave: they are the
     // adjustment variable, not a target of their own.
-    const carbs = (kcal - protein * KCAL_PER_GRAM.protein - fat * KCAL_PER_GRAM.fat) / 4;
+    const carbs =
+      (kcal - protein * KCAL_PER_GRAM.protein - fat * KCAL_PER_GRAM.fat) / KCAL_PER_GRAM.carbs;
 
     return {
       kcal: Math.round(kcal),
@@ -75,7 +79,7 @@ export class NutritionTargetsService {
     // On a small allowance the standard share can leave no room for
     // carbohydrates, so fat gives way down to its health floor.
     const remaining = kcal - protein * KCAL_PER_GRAM.protein;
-    const affordable = (remaining * 0.45) / KCAL_PER_GRAM.fat;
+    const affordable = (remaining * FAT_SHARE_OF_REMAINING_KCAL) / KCAL_PER_GRAM.fat;
 
     return Math.max(floor * weightKg, Math.min(standard * weightKg, affordable));
   }

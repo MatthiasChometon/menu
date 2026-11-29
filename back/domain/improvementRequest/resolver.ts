@@ -4,11 +4,13 @@ import { CurrentUser } from '../auth/currentUser/current-user';
 import { AuthGuard } from '../auth/currentUser/guard';
 import { AdminGuard } from '../auth/admin/guard';
 import { User } from '../user/model';
-import { ImprovementStatusInput, RequestImprovementInput } from './input';
+import { ImprovementStatusInput } from './input/improvement-status.input';
+import { RequestImprovementInput } from './input/request-improvement.input';
 import { presentImprovementRequest } from './mapper';
 import { ImprovementRequest } from './model';
-import { ImprovementRequestRepository, type RequestWithRequester } from './repository';
+import { ImprovementRequestRepository } from './repository';
 import { ImprovementRequestService } from './service';
+import type { RequestWithRequester } from './type';
 
 @Resolver(() => ImprovementRequest)
 export class ImprovementRequestResolver {

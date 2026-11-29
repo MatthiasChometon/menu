@@ -5,12 +5,7 @@ import { insertedRow } from '../../infrastructure/database/rows';
 import { user } from '../user/schema';
 import type { ImprovementImportance, ImprovementStatus } from './enum';
 import { improvementRequest } from './schema';
-import type { ImprovementRequestRecord, SuggestionContext } from './type';
-
-/** A suggestion plus the address to answer it at. Null once that account is gone. */
-export type RequestWithRequester = ImprovementRequestRecord & {
-  requesterEmail: string | null;
-};
+import type { ImprovementRequestRecord, RequestWithRequester, SuggestionContext } from './type';
 
 @Injectable()
 export class ImprovementRequestRepository {

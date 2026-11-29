@@ -8,7 +8,9 @@ import { GroceryDeviceGuard } from '../device/guard';
 import { type AuthenticatedDevice } from '../device/type';
 import { GroceryJobStatus } from '../enum';
 import { GroceryService } from '../service';
-import { CreateGroceryJobInput, GroceryJobEventInput, GroceryJobOutcomeInput } from './input';
+import { CreateGroceryJobInput } from './input/create-grocery-job.input';
+import { GroceryJobEventInput } from './input/grocery-job-event.input';
+import { GroceryJobOutcomeInput } from './input/grocery-job-outcome.input';
 import { GroceryJob, GroceryJobEvent } from './model';
 
 @Resolver(() => GroceryJob)

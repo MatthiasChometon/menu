@@ -5,12 +5,15 @@ import { AuthGuard } from '../auth/currentUser/guard';
 import { User } from '../user/model';
 import { Admins } from '../auth/admin/admins.service';
 import { AdminGuard } from '../auth/admin/guard';
-import { BlockReporterInput, BugStatusInput, ReportBugInput } from './input';
+import { BlockReporterInput } from './input/block-reporter.input';
+import { BugStatusInput } from './input/bug-status.input';
+import { ReportBugInput } from './input/report-bug.input';
 import { presentBugReport } from './mapper';
 import { BugReport } from './model';
 import { UserRepository } from '../user/repository';
-import { BugReportRepository, type ReportWithReporter } from './repository';
+import { BugReportRepository } from './repository';
 import { BugReportService } from './service';
+import type { ReportWithReporter } from './type';
 
 @Resolver(() => BugReport)
 export class BugReportResolver {
