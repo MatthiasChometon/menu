@@ -6,13 +6,9 @@ import { User } from '../../user/model';
 import { UserRepository } from '../../user/repository';
 import { frontUrl } from '../front-url';
 import { verificationEmail } from './emails';
-import { AuthTokenRepository, EMAIL_VERIFICATION } from '../tokens/repository';
-
-// A day. Long enough that a link found the next morning still works, short
-// enough that one left in an old inbox does not.
-const TTL_MS = 24 * 60 * 60 * 1000;
-
-const VERIFICATION_PATH = '/verification';
+import { EMAIL_VERIFICATION } from '../tokens/constants';
+import { AuthTokenRepository } from '../tokens/repository';
+import { VERIFICATION_LINK } from './constants';
 
 @Injectable()
 export class EmailVerificationService {
@@ -25,8 +21,8 @@ export class EmailVerificationService {
   ) {}
 
   async send(userId: string, email: string, locale: string): Promise<void> {
-    const token = await this.tokens.issue(userId, EMAIL_VERIFICATION, TTL_MS);
-    const url = `${frontUrl(this.config)}${VERIFICATION_PATH}?token=${token}`;
+    const token = await this.tokens.issue(userId, EMAIL_VERIFICATION, VERIFICATION_LINK.ttlMs);
+    const url = `${frontUrl(this.config)}${VERIFICATION_LINK.path}?token=${token}`;
 
     await this.mail.send(verificationEmail(email, url, locale));
   }

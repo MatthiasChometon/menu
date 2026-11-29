@@ -21,8 +21,7 @@ import { plainText } from './plain-text.pipe';
 import { landingUrl } from './landing';
 import { redirectFromState } from './redirect';
 import { EmailAllowlist } from '../allowlist.service';
-
-const STATE_COOKIE = 'oauth_state';
+import { OAUTH_STATE } from './constants';
 
 @Controller('auth/google')
 @Throttle({ default: { ttl: AUTH_WINDOW_MS, limit: GOOGLE_ATTEMPTS } })
@@ -46,12 +45,12 @@ export class GoogleController {
     // Round-tripped through a short-lived cookie and compared on return: this
     // is what stops someone else's authorisation code being fed to our callback.
     reply
-      .setCookie(STATE_COOKIE, state, {
+      .setCookie(OAUTH_STATE.cookieName, state, {
         httpOnly: true,
         sameSite: 'lax',
         secure: this.config.get<string>('NODE_ENV') === 'production',
         path: '/',
-        maxAge: 600,
+        maxAge: OAUTH_STATE.cookieMaxAgeSeconds,
       })
       // A bare redirect() answers 200 under Fastify, which browsers do not
       // follow; the status has to be explicit.
@@ -70,9 +69,9 @@ export class GoogleController {
   ): Promise<void> {
     // Cleared whatever happens next: the state is good for one attempt, and a
     // failed one must not leave it lying around for another.
-    reply.setCookie(STATE_COOKIE, '', { path: '/', maxAge: 0 });
+    reply.setCookie(OAUTH_STATE.cookieName, '', { path: '/', maxAge: 0 });
 
-    const expected = request.cookies[STATE_COOKIE];
+    const expected = request.cookies[OAUTH_STATE.cookieName];
     if (
       code === undefined ||
       state === undefined ||

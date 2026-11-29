@@ -9,32 +9,11 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { isAxiosError } from 'axios';
 import { firstValueFrom } from 'rxjs';
-import {
-  isTransientStatus,
-  retryAfterMs,
-  retryTransient,
-  type RetryOptions,
-  type Transient,
-} from '../../../infrastructure/http/retry';
-import { GoogleProfile, GoogleTokens } from './type';
+import { retryTransient, type RetryOptions } from '../../../infrastructure/http/retry';
+import { CALLBACK_PATH, GOOGLE_ENDPOINTS, OAUTH_STATE, TRY_AGAIN_STATUSES } from './constants';
 import { stateCarrying } from './redirect';
-
-const AUTHORISE_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
-const TOKEN_URL = 'https://oauth2.googleapis.com/token';
-const USERINFO_URL = 'https://openidconnect.googleapis.com/v1/userinfo';
-
-// Not a refusal of the code: Google asking to come back later.
-const TRY_AGAIN_STATUSES: ReadonlySet<number> = new Set([408, 429]);
-
-// A reply we never got (timeout, connection reset) or one asking to come back
-// later. Not a refusal, so worth asking again.
-const transientOf = (error: unknown): Transient | undefined => {
-  if (!isAxiosError(error)) return undefined;
-  if (error.response === undefined) return {};
-  if (!isTransientStatus(error.response.status)) return undefined;
-
-  return { retryAfterMs: retryAfterMs(error.response.headers['retry-after']) };
-};
+import { transientOf } from './transient';
+import { GoogleProfile, GoogleTokens } from './type';
 
 // Written against Google directly rather than through Passport: the passport
 // strategies are built around Express and rub against Fastify, for what amounts
@@ -54,7 +33,7 @@ export class GoogleOAuth {
   // The page the reader came from rides along, so the one check on the way back
   // (against the cookie) covers it too.
   newState(redirect?: unknown): string {
-    return stateCarrying(randomBytes(16).toString('hex'), redirect);
+    return stateCarrying(randomBytes(OAUTH_STATE.nonceBytes).toString('hex'), redirect);
   }
 
   // Compared in constant time, like every secret handed back by a browser.
@@ -76,7 +55,7 @@ export class GoogleOAuth {
       state,
     });
 
-    return `${AUTHORISE_URL}?${params.toString()}`;
+    return `${GOOGLE_ENDPOINTS.authorise}?${params.toString()}`;
   }
 
   async profileFromCode(code: string): Promise<GoogleProfile> {
@@ -105,7 +84,7 @@ export class GoogleOAuth {
     });
     try {
       const { data } = await firstValueFrom(
-        this.http.post<GoogleTokens>(TOKEN_URL, body, {
+        this.http.post<GoogleTokens>(GOOGLE_ENDPOINTS.token, body, {
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         }),
       );
@@ -122,7 +101,7 @@ export class GoogleOAuth {
       const { data } = await retryTransient(
         () =>
           firstValueFrom(
-            this.http.get<GoogleProfile>(USERINFO_URL, {
+            this.http.get<GoogleProfile>(GOOGLE_ENDPOINTS.userinfo, {
               headers: { Authorization: `Bearer ${accessToken}` },
             }),
           ),
@@ -155,6 +134,6 @@ export class GoogleOAuth {
   }
 
   private redirectUri(): string {
-    return `${this.config.getOrThrow<string>('BACK_URL')}/auth/google/callback`;
+    return `${this.config.getOrThrow<string>('BACK_URL')}${CALLBACK_PATH}`;
   }
 }
