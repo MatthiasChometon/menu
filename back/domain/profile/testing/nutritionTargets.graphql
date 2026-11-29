@@ -1,0 +1,9 @@
+query ($i: MeasurementsInput!) {
+  nutritionTargets(input: $i) {
+    kcal
+    protein
+    fat
+    carbs
+    fiber
+  }
+}

@@ -1,0 +1,12 @@
+query {
+  myProfile {
+    age
+    targets {
+      kcal
+      protein
+      fat
+      carbs
+      fiber
+    }
+  }
+}

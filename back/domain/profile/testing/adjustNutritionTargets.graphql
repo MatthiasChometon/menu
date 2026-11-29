@@ -1,0 +1,5 @@
+mutation ($deltaKcal: Int!) {
+  adjustNutritionTargets(deltaKcal: $deltaKcal) {
+    age
+  }
+}

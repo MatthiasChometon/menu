@@ -1,0 +1,6 @@
+mutation ($jobId: ID!, $i: GroceryJobEventInput!) {
+  reportGroceryJobEvent(jobId: $jobId, input: $i) {
+    id
+    kind
+  }
+}

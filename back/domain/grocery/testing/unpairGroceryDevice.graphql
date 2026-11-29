@@ -1,0 +1,3 @@
+mutation ($deviceId: ID!) {
+  unpairGroceryDevice(deviceId: $deviceId)
+}

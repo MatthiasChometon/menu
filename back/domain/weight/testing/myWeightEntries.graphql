@@ -1,0 +1,7 @@
+query {
+  myWeightEntries {
+    id
+    date
+    kg
+  }
+}

@@ -1,0 +1,5 @@
+mutation ($i: GroceryPreferenceInput!) {
+  saveGroceryPreference(input: $i) {
+    alertThresholdCents
+  }
+}

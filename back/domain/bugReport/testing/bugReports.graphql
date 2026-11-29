@@ -1,0 +1,10 @@
+query {
+  bugReports {
+    id
+    message
+    severity
+    status
+    reportedBy
+    reporterBlocked
+  }
+}

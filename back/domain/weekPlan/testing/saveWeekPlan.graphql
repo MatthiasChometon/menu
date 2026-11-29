@@ -1,0 +1,5 @@
+mutation ($i: WeekPlanInput!) {
+  saveWeekPlan(input: $i) {
+    weekOf
+  }
+}

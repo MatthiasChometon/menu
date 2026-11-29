@@ -4,9 +4,9 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startTestApp, type TestApp } from '../testing/e2e-app';
 import { BUDGET_MS, measureMedian } from '../testing/time-budget';
-import { MUTATIONS, QUERIES, type Operation } from './operations';
-import { buildRest, photograph } from './rest';
-import { buildWorld, type World } from './world';
+import { MUTATIONS, QUERIES, type Operation } from './testing/operations';
+import { buildRest, photograph } from './testing/rest';
+import { buildWorld, type World } from './testing/world';
 
 // Time budgets, in process: the median of at least ten calls of every operation of the API,
 // over a database holding months of one person's data. A budget that is missed is a bug in

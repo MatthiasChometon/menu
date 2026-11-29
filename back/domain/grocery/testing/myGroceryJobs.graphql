@@ -1,0 +1,14 @@
+query {
+  myGroceryJobs {
+    id
+    status
+    weekOf
+    lines {
+      foodId
+      grams
+    }
+    events {
+      kind
+    }
+  }
+}
