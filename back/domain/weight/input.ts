@@ -1,6 +1,6 @@
 import { Field, Float, ID, InputType } from '@nestjs/graphql';
 import { IsISO8601, IsNumber, IsUUID, Matches, Max, Min } from 'class-validator';
-import { weightEntryConstraints } from './utils';
+import { weightEntryConstraints } from './constants';
 
 const { minKg, maxKg } = weightEntryConstraints();
 

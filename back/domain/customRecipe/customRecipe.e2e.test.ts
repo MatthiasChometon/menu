@@ -6,7 +6,7 @@ import { user } from '../user/schema';
 import { UserRepository } from '../user/repository';
 import { CustomRecipeSlot } from './enum';
 import { customRecipe } from './schema';
-import { customRecipeConstraints } from './utils';
+import { customRecipeConstraints } from './constants';
 
 const OWNER = 'admin@example.com';
 const SOMEBODY_ELSE = 'someone-else@example.com';

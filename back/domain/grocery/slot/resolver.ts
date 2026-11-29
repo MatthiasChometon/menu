@@ -3,7 +3,7 @@ import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { CurrentUser } from '../../auth/currentUser/current-user';
 import { AuthGuard } from '../../auth/currentUser/guard';
 import { User } from '../../user/model';
-import { GrocerySlotWindowsInput } from './input';
+import { GrocerySlotWindowsInput } from './input/grocery-slot-windows.input';
 import { GrocerySlotWindow } from './model';
 import { GrocerySlotRepository } from './repository';
 

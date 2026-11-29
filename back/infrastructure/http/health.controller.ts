@@ -1,12 +1,8 @@
 import { Controller, Get, Inject, Logger, ServiceUnavailableException } from '@nestjs/common';
 import { SkipThrottle } from '@nestjs/throttler';
-import { sql, type SQL } from 'drizzle-orm';
+import { sql } from 'drizzle-orm';
 import { DATABASE } from '../database/token';
-
-type HealthReport = { status: 'ok' };
-
-// All readiness needs from the database: it can run a statement.
-type Probe = { execute: (query: SQL) => PromiseLike<unknown> };
+import type { HealthReport, Probe } from './health.type';
 
 // The platform decides whether the service is alive by asking it, and it wants a
 // 2xx. Pointing that question at /graphql answered 400, because a GET with no

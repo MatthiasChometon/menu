@@ -4,7 +4,7 @@ import { BadRequestException, Controller, Param, Post, Req, UseGuards } from '@n
 import type { FastifyRequest } from 'fastify';
 import { AdminGuard } from '../auth/admin/guard';
 import { AuthGuard } from '../auth/currentUser/guard';
-import { SkipTimeout } from '../../infrastructure/http/request-timeout.interceptor';
+import { SkipTimeout } from '../../infrastructure/http/skip-timeout.decorator';
 import { ImageParams } from './params';
 import { ImageLibraryService } from './service';
 

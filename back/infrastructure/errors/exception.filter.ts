@@ -1,7 +1,6 @@
 import {
   ArgumentsHost,
   Catch,
-  ConflictException,
   ExceptionFilter,
   HttpException,
   InternalServerErrorException,
@@ -11,42 +10,14 @@ import { HttpAdapterHost } from '@nestjs/core';
 import { GqlArgumentsHost } from '@nestjs/graphql';
 import { captureException } from '@sentry/nestjs';
 import { GraphQLError } from 'graphql';
-import { sqlStateOf, UNIQUE_VIOLATION } from '../database/sql-state';
-import { codeOfStatus } from './graphql-error';
-
-const codeOfGraphqlError = (error: GraphQLError): string =>
-  typeof error.extensions.code === 'string' ? error.extensions.code : 'INTERNAL_SERVER_ERROR';
-
-const statusOfGraphqlError = (error: GraphQLError): number | undefined => {
-  const { http } = error.extensions as { http?: { status?: unknown } };
-  return typeof http?.status === 'number' ? http.status : undefined;
-};
-
-const FOREIGN_KEY_VIOLATION = '23503';
-const conflictFrom = (exception: unknown): ConflictException | undefined => {
-  const state = sqlStateOf(exception);
-  if (state !== UNIQUE_VIOLATION && state !== FOREIGN_KEY_VIOLATION) return undefined;
-
-  return new ConflictException('The request conflicts with existing data.');
-};
-
-// Fastify's own errors (body over the limit, broken JSON, unsupported media type,
-// upload over the cap) are not HttpExceptions but carry the status to answer
-// with. They are the caller's mistake, not a crash: answered as such, unreported.
-const clientErrorFrom = (exception: unknown): HttpException | undefined => {
-  if (!(exception instanceof Error) || !('statusCode' in exception)) return undefined;
-  const { statusCode } = exception;
-  if (typeof statusCode !== 'number' || statusCode < 400 || statusCode >= 500) return undefined;
-
-  return new HttpException(exception.message, statusCode);
-};
-
-const bodyOf = (failure: HttpException): object => {
-  const response = failure.getResponse();
-  return typeof response === 'string'
-    ? { statusCode: failure.getStatus(), message: response }
-    : response;
-};
+import { codeOfStatus } from './code-of-status';
+import {
+  bodyOf,
+  clientErrorFrom,
+  codeOfGraphqlError,
+  conflictFrom,
+  statusOfGraphqlError,
+} from './error-mapping';
 
 // The one place an error becomes an answer, for REST and GraphQL alike. What a
 // caller may read is decided here: an expected failure (HttpException) goes out

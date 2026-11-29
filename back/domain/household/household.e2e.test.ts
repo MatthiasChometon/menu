@@ -7,7 +7,9 @@ import { UserRepository } from '../user/repository';
 import { user } from '../user/schema';
 import { HouseholdRepository } from './repository';
 import { householdMember } from './schema';
-import { Sex, StarchQuality, TrainingType } from '../profile/enum';
+import { Sex } from '../profile/enum/sex';
+import { StarchQuality } from '../profile/enum/starch-quality';
+import { TrainingType } from '../profile/enum/training-type';
 import { buildMeasurements } from '../profile/testing/measurements.builder';
 import { householdConstraints } from './utils';
 

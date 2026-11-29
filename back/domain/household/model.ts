@@ -1,5 +1,10 @@
 import { Field, ID, Int, ObjectType } from '@nestjs/graphql';
-import { Appetite, DailyActivity, Goal, Sex, StarchQuality, TrainingType } from '../profile/enum';
+import { Appetite } from '../profile/enum/appetite';
+import { DailyActivity } from '../profile/enum/daily-activity';
+import { Goal } from '../profile/enum/goal';
+import { Sex } from '../profile/enum/sex';
+import { StarchQuality } from '../profile/enum/starch-quality';
+import { TrainingType } from '../profile/enum/training-type';
 import { NutritionTargets } from '../profile/model';
 
 @ObjectType({ description: 'Somebody else the account holder cooks for.' })

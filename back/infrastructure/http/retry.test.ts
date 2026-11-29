@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import {
-  backoffDelay,
-  isTransientStatus,
-  retryAfterMs,
-  retryTransient,
-  type Transient,
-} from './retry';
+import { backoffDelay, isTransientStatus, retryAfterMs } from './backoff';
+import { retryTransient } from './retry';
+import type { Transient } from './retry.type';
 
 const always = (): Transient => ({});
 const never = (): undefined => undefined;

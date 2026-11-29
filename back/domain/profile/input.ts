@@ -1,7 +1,12 @@
 import { ArgsType, Field, InputType, Int } from '@nestjs/graphql';
 import { IsEnum, IsInt, Max, Min } from 'class-validator';
-import { Appetite, DailyActivity, Goal, Sex, StarchQuality, TrainingType } from './enum';
-import { profileConstraints } from './utils';
+import { Appetite } from './enum/appetite';
+import { DailyActivity } from './enum/daily-activity';
+import { Goal } from './enum/goal';
+import { Sex } from './enum/sex';
+import { StarchQuality } from './enum/starch-quality';
+import { TrainingType } from './enum/training-type';
+import { profileConstraints } from './constants';
 
 const {
   minAge,

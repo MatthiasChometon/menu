@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startTestApp, type SentStatement, type TestApp } from '../testing/e2e-app';
-import { QUERIES } from './testing/operations';
-import { buildWorld, type World } from './testing/world';
+import { QUERIES } from './testing/queries';
+import { buildWorld } from './testing/world';
+import type { World } from './testing/world.type';
 
 // EXPLAIN on the statements that read the largest tables: a read that filters by account must
 // be served by an index, whatever size the table has grown to. The planner reads a small table

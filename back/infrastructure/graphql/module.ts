@@ -4,12 +4,9 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { GraphQLModule } from '@nestjs/graphql';
 import type { FastifyReply, FastifyRequest } from 'fastify';
+import { MAX_QUERY_DEPTH } from './constants';
 import { depthLimit } from './depth-limit';
 import { formatGraphqlError } from '../errors/graphql-error';
-
-// Deep enough for every query the front sends (profile → targets → fields),
-// shallow enough that no one can walk a cycle into it later.
-const MAX_QUERY_DEPTH = 8;
 
 @Module({
   imports: [

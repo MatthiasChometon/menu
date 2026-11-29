@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { WeightRepository } from './repository';
 import type { WeightEntryDraft, WeightEntryRecord } from './type';
-import { todayDate } from './utils';
+import { todayDate } from './today-date';
 
 @Injectable()
 export class WeightService {

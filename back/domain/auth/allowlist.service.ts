@@ -1,11 +1,7 @@
 import { ForbiddenException, Injectable, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { underPassenger } from '../../infrastructure/config/runtime';
-
-// Spelt out, because "anyone may sign up" and "somebody forgot the guest list"
-// look identical at runtime and only one of them is a decision. The star is the
-// decision; an empty variable stays a boot failure.
-const OPEN_TO_ALL = '*';
+import { OPEN_TO_ALL } from './constants';
 
 // The app sits on a public URL, so the guest list is the only thing standing
 // between the sign-in page and the open internet. It holds the invited

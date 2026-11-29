@@ -1,6 +1,6 @@
 import { expect } from 'vitest';
-import type { Operation } from './operations';
-import { PASSWORD, READER_EMAIL } from './world';
+import type { Operation } from './operation.type';
+import { PASSWORD, READER_EMAIL } from './constants';
 
 const nothing = (): Promise<string> => Promise.resolve('');
 

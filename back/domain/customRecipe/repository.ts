@@ -3,14 +3,9 @@ import { and, count, eq } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../infrastructure/database/token';
 import { insertedRow } from '../../infrastructure/database/rows';
 import { insertUnlessFull } from '../user/insert-unless-full';
-import { customRecipe, StoredIngredients } from './schema';
-import { CustomRecipeDraft, CustomRecipeIngredient, CustomRecipeRecord } from './type';
-
-const toStoredIngredients = (ingredients: CustomRecipeIngredient[]): StoredIngredients =>
-  Object.fromEntries(ingredients.map(({ foodId, grams }): [string, number] => [foodId, grams]));
-
-const toIngredientList = (stored: StoredIngredients): CustomRecipeIngredient[] =>
-  Object.entries(stored).map(([foodId, grams]): CustomRecipeIngredient => ({ foodId, grams }));
+import { toRecipe, toStoredIngredients } from './mapper';
+import { customRecipe } from './schema';
+import { CustomRecipeDraft, CustomRecipeRecord } from './type';
 
 @Injectable()
 export class CustomRecipeRepository {
@@ -37,7 +32,7 @@ export class CustomRecipeRepository {
           .returning(),
     });
 
-    return records === undefined ? undefined : this.toRecipe(insertedRow(records));
+    return records === undefined ? undefined : toRecipe(insertedRow(records));
   }
 
   // The owner is part of the condition, not checked afterwards: an id guessed
@@ -54,7 +49,7 @@ export class CustomRecipeRepository {
       .where(and(eq(customRecipe.userId, userId), eq(customRecipe.id, id)))
       .returning();
 
-    return record === undefined ? undefined : this.toRecipe(record);
+    return record === undefined ? undefined : toRecipe(record);
   }
 
   async remove(userId: string, id: string): Promise<boolean> {
@@ -76,18 +71,6 @@ export class CustomRecipeRepository {
       .where(eq(customRecipe.userId, userId))
       .orderBy(customRecipe.createdAt, customRecipe.id);
 
-    return records.map((record): CustomRecipeRecord => this.toRecipe(record));
-  }
-
-  private toRecipe(record: typeof customRecipe.$inferSelect): CustomRecipeRecord {
-    return {
-      id: record.id,
-      name: record.name,
-      slot: record.slot,
-      ingredients: toIngredientList(record.ingredients),
-      steps: record.steps,
-      prepMinutes: record.prepMinutes,
-      batch: record.batch,
-    };
+    return records.map((record): CustomRecipeRecord => toRecipe(record));
   }
 }
