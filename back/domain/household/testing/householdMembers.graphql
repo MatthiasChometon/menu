@@ -1,0 +1,10 @@
+query {
+  householdMembers {
+    id
+    name
+    targets {
+      kcal
+      protein
+    }
+  }
+}

@@ -1,0 +1,13 @@
+query {
+  myWeekPlans {
+    weekOf
+    updatedAt
+    days {
+      day
+      meals {
+        slot
+        recipeId
+      }
+    }
+  }
+}

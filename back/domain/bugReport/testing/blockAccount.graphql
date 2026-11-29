@@ -1,0 +1,3 @@
+mutation ($i: BlockReporterInput!) {
+  blockAccount(input: $i)
+}

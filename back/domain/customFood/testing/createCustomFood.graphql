@@ -1,0 +1,5 @@
+mutation ($i: CustomFoodInput!) {
+  createCustomFood(input: $i) {
+    id
+  }
+}

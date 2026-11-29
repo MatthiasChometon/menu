@@ -8,8 +8,8 @@
   "packageManager": "pnpm@11.13.1",
   "scripts": {
     "build": "nest build",
-    "format": "prettier --write \"{domain,infrastructure}/**/*.ts\" \"main.ts\" \"app.module.ts\" \"drizzle.config.ts\"",
-    "format:check": "prettier --check \"{domain,infrastructure}/**/*.ts\" \"main.ts\" \"app.module.ts\" \"drizzle.config.ts\"",
+    "format": "prettier --write \"{domain,infrastructure}/**/*.ts\" \"{domain,infrastructure}/**/testing/*.graphql\" \"main.ts\" \"app.module.ts\" \"drizzle.config.ts\"",
+    "format:check": "prettier --check \"{domain,infrastructure}/**/*.ts\" \"{domain,infrastructure}/**/testing/*.graphql\" \"main.ts\" \"app.module.ts\" \"drizzle.config.ts\"",
     "typecheck": "tsc --noEmit",
     "lint": "eslint \"{domain,infrastructure}/**/*.ts\" \"main.ts\" \"app.module.ts\" \"drizzle.config.ts\"",
     "lint:fix": "eslint \"{domain,infrastructure}/**/*.ts\" \"main.ts\" \"app.module.ts\" \"drizzle.config.ts\" --fix",

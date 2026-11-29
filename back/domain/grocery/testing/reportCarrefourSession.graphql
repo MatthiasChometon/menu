@@ -1,0 +1,3 @@
+mutation ($signedIn: Boolean!) {
+  reportCarrefourSession(signedIn: $signedIn)
+}

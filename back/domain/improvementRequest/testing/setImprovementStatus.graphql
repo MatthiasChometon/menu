@@ -1,0 +1,6 @@
+mutation ($i: ImprovementStatusInput!) {
+  setImprovementStatus(input: $i) {
+    id
+    status
+  }
+}

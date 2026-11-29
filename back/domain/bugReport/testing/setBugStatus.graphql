@@ -1,0 +1,6 @@
+mutation ($i: BugStatusInput!) {
+  setBugStatus(input: $i) {
+    id
+    status
+  }
+}

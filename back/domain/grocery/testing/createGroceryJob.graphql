@@ -1,0 +1,5 @@
+mutation ($i: CreateGroceryJobInput!) {
+  createGroceryJob(input: $i) {
+    id
+  }
+}

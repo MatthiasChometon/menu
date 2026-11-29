@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { graphqlDocument as document } from '../testing/graphql-documents';
 import { startTestApp, type TestApp } from '../testing/e2e-app';
 import { buildWorld, call, needs, weekOfIndex, weekPlanInput, type World } from './testing/world';
 
@@ -31,7 +32,7 @@ type ListMutation = {
 const LIST_MUTATIONS: ListMutation[] = [
   {
     name: 'createCustomRecipe',
-    query: `mutation ($i: CustomRecipeInput!) { createCustomRecipe(input: $i) { id } }`,
+    query: document('createCustomRecipe'),
     variables: (length) => ({
       i: {
         name: `Recipe of ${length}`,
@@ -47,7 +48,7 @@ const LIST_MUTATIONS: ListMutation[] = [
   },
   {
     name: 'createGroceryJob',
-    query: `mutation ($i: CreateGroceryJobInput!) { createGroceryJob(input: $i) { id } }`,
+    query: document('createGroceryJob'),
     variables: (length) => ({
       i: { weekOf: weekOfIndex(1), needs: needs().slice(0, length) },
     }),
@@ -56,7 +57,7 @@ const LIST_MUTATIONS: ListMutation[] = [
   },
   {
     name: 'saveGrocerySlotWindows',
-    query: `mutation ($i: GrocerySlotWindowsInput!) { saveGrocerySlotWindows(input: $i) { weekday } }`,
+    query: document('saveGrocerySlotWindows'),
     variables: (length) => ({
       i: {
         windows: Array.from({ length }, (_, index) => ({
@@ -71,7 +72,7 @@ const LIST_MUTATIONS: ListMutation[] = [
   },
   {
     name: 'saveWeekPlan',
-    query: `mutation ($i: WeekPlanInput!) { saveWeekPlan(input: $i) { weekOf } }`,
+    query: document('saveWeekPlan'),
     variables: (length) => {
       const plan = weekPlanInput(world.weekOf, ['brownRice', 'oats']) as { days: object[] };
 

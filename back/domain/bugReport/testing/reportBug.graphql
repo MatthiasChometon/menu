@@ -1,0 +1,5 @@
+mutation ($i: ReportBugInput!) {
+  reportBug(input: $i) {
+    id
+  }
+}
