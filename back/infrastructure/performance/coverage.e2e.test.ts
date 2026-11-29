@@ -2,7 +2,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { OPERATION_CLASS, REST_ROUTES } from '../../../devops/load/budgets';
 import { startTestApp, type TestApp } from '../testing/e2e-app';
 import { graphqlOperations, restRoutes } from './testing/discover';
-import { MUTATIONS, QUERIES } from './testing/operations';
+import { MUTATIONS } from './testing/mutations';
+import { QUERIES } from './testing/queries';
 import { buildRest } from './testing/rest';
 
 // Nothing the API offers may go without a time budget in the back tests and a scenario in the

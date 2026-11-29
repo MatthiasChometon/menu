@@ -1,7 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { graphqlDocument as document } from '../testing/graphql-documents';
 import { startTestApp, type TestApp } from '../testing/e2e-app';
-import { buildWorld, call, needs, weekOfIndex, weekPlanInput, type World } from './testing/world';
+import { call } from './testing/call';
+import { needs, weekOfIndex, weekPlanInput } from './testing/inputs';
+import { buildWorld } from './testing/world';
+import type { World } from './testing/world.type';
 
 // The N+1 guard for the mutations that write a list: the statements they send must not grow with
 // the length of the list they are given, and a list nobody bounds must be refused, not stored.

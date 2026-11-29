@@ -1,157 +1,35 @@
 import { randomUUID } from 'node:crypto';
 import { graphqlDocument as document } from '../../testing/graphql-documents';
-import { BUDGET_MS } from '../../testing/time-budget';
+import { queueJob } from './actions';
+import { call } from './call';
+import { CONTEXT, MEASUREMENTS } from './constants';
+import { fresh } from './counter';
+import { graphql } from './graphqlOperation';
 import {
-  call,
-  claimJob,
-  CONTEXT,
   dayOfIndex,
   foodInput,
   memberInput,
-  MEASUREMENTS,
   needs,
   outcome,
-  queueJob,
   recipeInput,
   weekOfIndex,
   weekPlanInput,
-  type Who,
-  type World,
-} from './world';
-
-/** One thing a caller can ask of the API, and how fast it has to answer. */
-export type Operation = {
-  name: string;
-  budget: keyof typeof BUDGET_MS;
-  /** Builds what one call consumes (a row to delete, a run to close). Not timed. */
-  prepare: (world: World) => Promise<string>;
-  /** The timed call. */
-  run: (world: World, prepared: string) => Promise<void>;
-};
-
-const nothing = (): Promise<string> => Promise.resolve('');
-
-let counter = 0;
-const fresh = (): number => {
-  counter += 1;
-
-  return counter;
-};
-
-type Variables = (world: World, prepared: string) => object | undefined;
-
-const graphql = (
-  name: string,
-  who: Who,
-  document: string,
-  variables: Variables = (): undefined => undefined,
-  prepare: Operation['prepare'] = nothing,
-): Operation => ({
-  name,
-  budget: document.trimStart().startsWith('mutation') ? 'mutation' : 'read',
-  prepare,
-  run: async (world, prepared): Promise<void> => {
-    await call(world, who, document, variables(world, prepared));
-  },
-});
-
-const query = (name: string, who: Who, variables?: Variables): Operation =>
-  graphql(name, who, document(name), variables);
-
-const foodsOfReader = ['brownRice', 'oats', 'chicken'];
-
-// Every GraphQL query of the schema.
-export const QUERIES: Operation[] = [
-  query('amIAdmin', 'admin'),
-  query('bugReports', 'admin'),
-  query('googleEnabled', 'anonymous'),
-  graphql('groceryJob', 'reader', document('groceryJob'), (world): object => ({
-    id: world.ids.runningJob,
-  })),
-  query('groceryPushKey', 'anonymous'),
-  query('householdMembers', 'reader'),
-  query('improvementRequests', 'admin'),
-  query('me', 'reader'),
-  query('myCustomFoods', 'reader'),
-  query('myCustomRecipes', 'reader'),
-  query('myGroceryDevices', 'reader'),
-  query('myGroceryJobs', 'reader'),
-  query('myGroceryPreference', 'reader'),
-  query('myGrocerySlotWindows', 'reader'),
-  query('myProfile', 'reader'),
-  graphql('myWeekPlan', 'reader', document('myWeekPlan'), (world): object => ({
-    weekOf: world.weekOf,
-  })),
-  query('myWeekPlans', 'reader'),
-  query('myWeightEntries', 'reader'),
-  graphql('nutritionTargets', 'anonymous', document('nutritionTargets'), (): object => ({
-    i: MEASUREMENTS,
-  })),
-];
-
-const createdId = async (
-  world: World,
-  document: string,
-  field: string,
-  variables: object,
-): Promise<string> => {
-  const data = await call<Record<string, { id: string }>>(world, 'reader', document, variables);
-
-  return data[field]?.id ?? '';
-};
-
-const createFood = (world: World): Promise<string> =>
-  createdId(world, document('createCustomFood'), 'createCustomFood', {
-    i: foodInput(1000 + fresh()),
-  });
-
-const createRecipe = (world: World): Promise<string> =>
-  createdId(world, document('createCustomRecipe'), 'createCustomRecipe', {
-    i: recipeInput(1000 + fresh(), foodsOfReader),
-  });
-
-const addWeight = (world: World): Promise<string> =>
-  createdId(world, document('addWeightEntry'), 'addWeightEntry', {
-    i: { date: dayOfIndex(1000 + fresh()), kg: 79.5 },
-  });
-
-const addMember = (world: World): Promise<string> =>
-  createdId(world, document('addHouseholdMember'), 'addHouseholdMember', {
-    i: memberInput(1000 + fresh()),
-  });
-
-const pairDevice = async (world: World): Promise<string> => {
-  const data = await call<{ pairGroceryDevice: { device: { id: string } } }>(
-    world,
-    'reader',
-    document('pairGroceryDevice'),
-    { label: 'Phone' },
-  );
-
-  return data.pairGroceryDevice.device.id;
-};
-
-const queueAndClaim = async (world: World): Promise<string> => {
-  await queueJob(world);
-  // The browser takes the oldest waiting run, which may be a seeded one: the id it was
-  // handed is the one to close.
-  return claimJob(world);
-};
-
-const planOf = async (world: World): Promise<string> => {
-  const weekOf = weekOfIndex(100 + fresh());
-  await call(world, 'reader', document('saveWeekPlan'), {
-    i: weekPlanInput(weekOf, ['brownRice']),
-  });
-
-  return weekOf;
-};
-
-const endpoint = (): string => `https://push.example.test/${randomUUID()}`;
+} from './inputs';
+import type { Operation } from './operation.type';
+import {
+  addMember,
+  addWeight,
+  createFood,
+  createRecipe,
+  endpoint,
+  flip,
+  foodsOfReader,
+  pairDevice,
+  planOf,
+  queueAndClaim,
+} from './preparers';
 
 let subscribed = '';
-
-const flip = (values: string[]): string => values[fresh() % values.length] ?? 'NEW';
 
 // The household is capped, so the member this adds is taken back before the next call.
 let lastMember = '';
