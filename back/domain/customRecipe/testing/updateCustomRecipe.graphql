@@ -1,0 +1,5 @@
+mutation ($i: UpdateCustomRecipeInput!) {
+  updateCustomRecipe(input: $i) {
+    id
+  }
+}

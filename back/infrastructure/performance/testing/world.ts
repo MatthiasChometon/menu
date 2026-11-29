@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
-import { expectPresent, type GraphqlResponse, type TestApp } from '../testing/e2e-app';
+import { graphqlDocument as document } from '../../testing/graphql-documents';
+import { expectPresent, type GraphqlResponse, type TestApp } from '../../testing/e2e-app';
 
 /** What a person who has used the app for months holds: far from an empty database. */
 export const SEED = {
@@ -165,21 +166,16 @@ export const seedReader = async (
   world: Caller,
   size: Sizes = SEED,
 ): Promise<{ foodIds: string[]; recipeIds: string[]; weightId: string; memberId: string }> => {
-  await call(
-    world,
-    'reader',
-    `mutation ($i: MeasurementsInput!) { saveProfile(input: $i) { age } }`,
-    {
-      i: MEASUREMENTS,
-    },
-  );
+  await call(world, 'reader', document('saveProfile'), {
+    i: MEASUREMENTS,
+  });
 
   const foodIds: string[] = [];
   await repeat(size.foods, async (index): Promise<void> => {
     const { createCustomFood } = await call<{ createCustomFood: Created }>(
       world,
       'reader',
-      `mutation ($i: CustomFoodInput!) { createCustomFood(input: $i) { id } }`,
+      document('createCustomFood'),
       { i: foodInput(index) },
     );
     foodIds.push(createCustomFood.id);
@@ -190,7 +186,7 @@ export const seedReader = async (
     const { createCustomRecipe } = await call<{ createCustomRecipe: Created }>(
       world,
       'reader',
-      `mutation ($i: CustomRecipeInput!) { createCustomRecipe(input: $i) { id } }`,
+      document('createCustomRecipe'),
       { i: recipeInput(index, foodIds.slice(index % 100)) },
     );
     recipeIds.push(createCustomRecipe.id);
@@ -201,21 +197,16 @@ export const seedReader = async (
     const { addWeightEntry } = await call<{ addWeightEntry: Created }>(
       world,
       'reader',
-      `mutation ($i: WeightEntryInput!) { addWeightEntry(input: $i) { id } }`,
+      document('addWeightEntry'),
       { i: { date: dayOfIndex(index), kg: 80 - index / 20 } },
     );
     weightId = addWeightEntry.id;
   });
 
   await repeat(size.weekPlans, async (index): Promise<void> => {
-    await call(
-      world,
-      'reader',
-      `mutation ($i: WeekPlanInput!) { saveWeekPlan(input: $i) { weekOf } }`,
-      {
-        i: weekPlanInput(weekOfIndex(index), recipeIds),
-      },
-    );
+    await call(world, 'reader', document('saveWeekPlan'), {
+      i: weekPlanInput(weekOfIndex(index), recipeIds),
+    });
   });
 
   let memberId = '';
@@ -223,7 +214,7 @@ export const seedReader = async (
     const { addHouseholdMember } = await call<{ addHouseholdMember: Created }>(
       world,
       'reader',
-      `mutation ($i: HouseholdMemberInput!) { addHouseholdMember(input: $i) { id } }`,
+      document('addHouseholdMember'),
       { i: memberInput(index) },
     );
     memberId = addHouseholdMember.id;
@@ -237,7 +228,7 @@ export const queueJob = async (world: Caller): Promise<string> => {
   const { createGroceryJob } = await call<{ createGroceryJob: Created }>(
     world,
     'reader',
-    `mutation ($i: CreateGroceryJobInput!) { createGroceryJob(input: $i) { id } }`,
+    document('createGroceryJob'),
     { i: { weekOf: weekOfIndex(1), needs: needs() } },
   );
 
@@ -249,7 +240,7 @@ export const claimJob = async (world: Caller): Promise<string> => {
   const { claimGroceryJob } = await call<{ claimGroceryJob: Created | null }>(
     world,
     'device',
-    `mutation { claimGroceryJob { id } }`,
+    document('claimGroceryJob'),
   );
 
   return expectPresent(claimGroceryJob, 'the claimed run').id;
@@ -259,7 +250,7 @@ export const reportBug = async (world: Caller, index: number): Promise<string> =
   const { reportBug: bug } = await call<{ reportBug: Created }>(
     world,
     'reader',
-    `mutation ($i: ReportBugInput!) { reportBug(input: $i) { id } }`,
+    document('reportBug'),
     { i: { severity: 'ANNOYING', message: `The page ${index} is slow to open`, context: CONTEXT } },
   );
 
@@ -270,7 +261,7 @@ export const requestImprovement = async (world: Caller, index: number): Promise<
   const { requestImprovement: idea } = await call<{ requestImprovement: Created }>(
     world,
     'reader',
-    `mutation ($i: RequestImprovementInput!) { requestImprovement(input: $i) { id } }`,
+    document('requestImprovement'),
     {
       i: {
         importance: 'WOULD_HELP',
@@ -318,30 +309,23 @@ export const buildWorld = async (api: TestApp): Promise<World> => {
   const paired = await call<{ pairGroceryDevice: { token: string } }>(
     base,
     'reader',
-    `mutation { pairGroceryDevice(label: "Desktop") { token } }`,
+    document('pairGroceryDevice'),
+    { label: 'Desktop' },
   );
   const world = { ...base, deviceToken: paired.pairGroceryDevice.token };
 
-  await call(
-    world,
-    'reader',
-    `mutation ($i: GroceryPreferenceInput!) { saveGroceryPreference(input: $i) { alertThresholdCents } }`,
-    { i: { alertThresholdCents: 20_000 } },
-  );
-  await call(
-    world,
-    'reader',
-    `mutation ($i: GrocerySlotWindowsInput!) { saveGrocerySlotWindows(input: $i) { weekday } }`,
-    {
-      i: {
-        windows: [1, 2, 3, 4, 5].map((weekday): object => ({
-          weekday,
-          startMinute: 1080,
-          endMinute: 1260,
-        })),
-      },
+  await call(world, 'reader', document('saveGroceryPreference'), {
+    i: { alertThresholdCents: 20_000 },
+  });
+  await call(world, 'reader', document('saveGrocerySlotWindows'), {
+    i: {
+      windows: [1, 2, 3, 4, 5].map((weekday): object => ({
+        weekday,
+        startMinute: 1080,
+        endMinute: 1260,
+      })),
     },
-  );
+  });
 
   await repeat(SEED.jobs, async (): Promise<void> => {
     await queueJob(world);

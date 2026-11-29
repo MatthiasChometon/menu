@@ -1,0 +1,8 @@
+query {
+  myCustomFoods {
+    id
+    name
+    kcal
+    pricePerKg
+  }
+}

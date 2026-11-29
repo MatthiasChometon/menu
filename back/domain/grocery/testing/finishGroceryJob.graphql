@@ -1,0 +1,6 @@
+mutation ($jobId: ID!, $i: GroceryJobOutcomeInput!) {
+  finishGroceryJob(jobId: $jobId, input: $i) {
+    id
+    status
+  }
+}

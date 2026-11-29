@@ -1,0 +1,5 @@
+mutation ($i: UpdateHouseholdMemberInput!) {
+  updateHouseholdMember(input: $i) {
+    id
+  }
+}

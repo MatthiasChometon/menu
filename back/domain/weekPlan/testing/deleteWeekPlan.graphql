@@ -1,0 +1,3 @@
+mutation ($weekOf: String!) {
+  deleteWeekPlan(weekOf: $weekOf)
+}

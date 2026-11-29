@@ -1,0 +1,15 @@
+query ($id: ID!) {
+  groceryJob(jobId: $id) {
+    id
+    status
+    lines {
+      foodId
+      grams
+      units
+    }
+    events {
+      kind
+      at
+    }
+  }
+}
