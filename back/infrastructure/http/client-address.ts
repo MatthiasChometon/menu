@@ -1,4 +1,5 @@
-type RequestWithAddress = { headers?: Record<string, unknown>; ip?: string };
+import type { RequestWithAddress } from './client-address.type';
+import { UNIDENTIFIED_CALLER } from './constants';
 
 // The last entry is the one our own proxy appended: it is the address that
 // proxy saw connecting. Every entry to its left is whatever the caller typed.
@@ -15,9 +16,6 @@ const lastForwardedAddress = (header: unknown): string | undefined => {
     .filter((address): boolean => address !== '')
     .at(-1);
 };
-
-// Address used when a request carries neither header nor socket address.
-const UNIDENTIFIED_CALLER = 'unidentified';
 
 // What the rate limiter counts a caller by. The API sits behind the host's
 // proxy, so the socket address is always the proxy's and counting by it would

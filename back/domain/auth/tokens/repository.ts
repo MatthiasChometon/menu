@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { and, eq } from 'drizzle-orm';
 import {
@@ -6,17 +6,10 @@ import {
   type Database,
   type DatabaseExecutor,
 } from '../../../infrastructure/database/token';
+import { TOKEN_BYTES } from './constants';
 import { authToken } from './schema';
+import { digestToken } from './token-digest';
 import type { AuthTokenType } from './type';
-
-export const EMAIL_VERIFICATION = 'email_verification' satisfies AuthTokenType;
-export const PASSWORD_RESET = 'password_reset' satisfies AuthTokenType;
-
-const TOKEN_BYTES = 32;
-
-// SHA-256, not scrypt: the token is 32 random bytes, so there is no guessing to
-// slow down — only a stored value to make useless if the table ever leaks.
-const digest = (token: string): string => createHash('sha256').update(token).digest('hex');
 
 @Injectable()
 export class AuthTokenRepository {
@@ -26,7 +19,7 @@ export class AuthTokenRepository {
    *  hash, so a dump of this table opens nothing. */
   async issue(userId: string, type: AuthTokenType, ttlMs: number): Promise<string> {
     const token = randomBytes(TOKEN_BYTES).toString('hex');
-    const tokenHash = digest(token);
+    const tokenHash = digestToken(token);
     const expiresAt = new Date(Date.now() + ttlMs);
 
     // Replacing rather than adding: asking for a second link has to retire the
@@ -48,7 +41,7 @@ export class AuthTokenRepository {
     const [record] = await this.database
       .select({ expiresAt: authToken.expiresAt })
       .from(authToken)
-      .where(and(eq(authToken.tokenHash, digest(token)), eq(authToken.type, type)));
+      .where(and(eq(authToken.tokenHash, digestToken(token)), eq(authToken.type, type)));
 
     return record !== undefined && record.expiresAt.getTime() >= Date.now();
   }
@@ -83,7 +76,7 @@ export class AuthTokenRepository {
   ): Promise<string | undefined> {
     const [record] = await executor
       .delete(authToken)
-      .where(and(eq(authToken.tokenHash, digest(token)), eq(authToken.type, type)))
+      .where(and(eq(authToken.tokenHash, digestToken(token)), eq(authToken.type, type)))
       .returning();
 
     if (record === undefined || record.expiresAt.getTime() < Date.now()) return undefined;

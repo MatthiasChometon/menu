@@ -1,22 +1,16 @@
 import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { Injectable } from '@nestjs/common';
+import { PASSWORD_HASH } from './constants';
 
 const scryptAsync = promisify(scrypt);
-
-const SALT_BYTES = 16;
-const KEY_BYTES = 64;
-
-// What a sign-in against an unknown address is checked against: the work is the
-// same as for a real one, the answer is always no.
-const DECOY_SALT = '00000000000000000000000000000000';
 
 @Injectable()
 export class PasswordService {
   // scrypt ships with Node, so no native module to build on Windows and no
   // dependency to keep patched.
   async hash(password: string): Promise<string> {
-    const salt = randomBytes(SALT_BYTES).toString('hex');
+    const salt = randomBytes(PASSWORD_HASH.saltBytes).toString('hex');
     const derived = await this.derive(password, salt);
 
     return `${salt}:${derived.toString('hex')}`;
@@ -41,10 +35,10 @@ export class PasswordService {
   /** Spends the time a real check takes, so an address with no password cannot
    *  be told from a wrong password by how long the answer took. */
   async pretendToVerify(password: string): Promise<void> {
-    await this.derive(password, DECOY_SALT);
+    await this.derive(password, PASSWORD_HASH.decoySalt);
   }
 
   private async derive(password: string, salt: string): Promise<Buffer> {
-    return (await scryptAsync(password, salt, KEY_BYTES)) as Buffer;
+    return (await scryptAsync(password, salt, PASSWORD_HASH.keyBytes)) as Buffer;
   }
 }
