@@ -1,10 +1,5 @@
 <script setup lang="ts">
-import {
-  localSourceOf,
-  THUMB_SIZES,
-  type LocalImages,
-  type LocalSource,
-} from '../../images/utils/localImages';
+import { localSourceOf, THUMB_SIZES, type LocalSource } from '../../images/utils/localImages';
 
 // The class of the caller (a hover transform, say) belongs to the image, not to its <picture>.
 defineOptions({ inheritAttrs: false });
@@ -48,7 +43,7 @@ const { stop } = useIntersectionObserver(
 
 // A photograph the site serves itself comes in AVIF and WebP, in several widths.
 const local = computed((): LocalSource | undefined =>
-  localSourceOf(src, useRuntimeConfig().public.localImages as unknown as LocalImages),
+  localSourceOf(src, useImageData().localImages()),
 );
 
 const showsImage = computed((): boolean => src !== undefined && !hasFailed.value);

@@ -783,3 +783,8 @@ simulated LCP, so the -150 KB gz target is out of reach without dropping Nuxt UI
 - Kept: the `local()` sources of the self-hosted font faces are dropped after generation (`dropLocalFontSources`); the metric fallback faces keep theirs.
 - Tried and reverted: a 672-px recipe width (a 412-px phone at 1.75x needs 665 px). The recipe LCP stayed at 2558 and `/recettes` went from 2410 to 2557, so the extra width is not a lever.
 - Not done: the image manifest is inlined twice in every page (runtime config 3.7 KB gzip, `images:manifest` state about 3.5 KB), about 35 ms of transfer on the recipe page; moving it out of the HTML needs another way for the five readers to get it.
+
+### M15, the image manifest leaves the HTML
+
+- Done: the manifest and the sizes of the self-served photographs (about 13 KB, 3.7 KB gzip) were written into every page twice (runtime config and the `images:manifest` state). They are now a Vite virtual module (`virtual:image-data`, `imageDataPlugin`), read once at build (`imageDataAtBuild`). The prerender notes the photographs a page asks for in a small state (`images:noted`), so a page carries only its own entries; the browser loads the whole data as a chunk of its own through an awaited client plugin before it takes the page over (the home page draws its cards after mount and needs every entry at once). The five readers (`useImages`, `Thumb`, `recettes`, recipe page, warm-up) go through `useImageData`.
+- Measured on `/recette/thaiPeanutChickenBowl` (HTML gzip): 16,027 B before, 10,515 B after (-5.5 KB, about 35-45 ms at 1.6 Mbps). `/` is 9,451 B, `/recettes` 10,580 B. Entry chunk 155,841 B -> 155,991 B gzip (the data is not in it).

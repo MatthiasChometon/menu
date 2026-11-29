@@ -1,9 +1,5 @@
 <script setup lang="ts">
-import {
-  HERO_SIZES,
-  preloadLinkOf,
-  type LocalImages,
-} from '../../../../infrastructure/images/utils/localImages';
+import { HERO_SIZES, preloadLinkOf } from '../../../../infrastructure/images/utils/localImages';
 const route = useRoute();
 const localePath = useLocalePath();
 const { t } = useNuxtApp().$i18n;
@@ -117,13 +113,7 @@ useSeoMeta({ title: (): string => (recipe.value === undefined ? '' : nameOf(reci
 // starts downloading with the page instead of once the recipe has rendered.
 if (heroImage !== undefined) {
   useHead({
-    link: [
-      preloadLinkOf(
-        heroImage,
-        HERO_SIZES,
-        useRuntimeConfig().public.localImages as unknown as LocalImages,
-      ),
-    ],
+    link: [preloadLinkOf(heroImage, HERO_SIZES, useImageData().localImages())],
   });
 }
 </script>

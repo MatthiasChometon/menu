@@ -1,5 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { buildDynamicLayers, discoverBrandTokens } from './infrastructure/ddd/buildDynamicLayers';
+import { imageDataAtBuild } from './infrastructure/images/imageDataAtBuild';
+import { imageDataPlugin } from './infrastructure/images/imageDataPlugin';
 import { recipeSplitPlugin } from './infrastructure/performance/recipeSplitPlugin';
 import { lazyIconBundlePlugin } from './infrastructure/ui/utils/lazyIconBundlePlugin';
 import { recipeRouteList } from './infrastructure/ddd/recipeRoutes';
@@ -18,6 +20,8 @@ const strictnessFlags = {
 
 const { componentsList, cssList, layerConfigTsGlobList, layerList, typesDirList } =
   buildDynamicLayers();
+
+const imageData = await imageDataAtBuild();
 
 export default defineNuxtConfig({
   extends: layerList,
@@ -84,6 +88,7 @@ export default defineNuxtConfig({
   hooks: {
     'vite:extendConfig': (config, { isClient }): void => {
       config.plugins?.push(recipeSplitPlugin('domain/menu/content/recipes.json'));
+      config.plugins?.push(imageDataPlugin(imageData));
       if (isClient) config.plugins?.push(lazyIconBundlePlugin());
     },
     'build:manifest': (manifest): void => {

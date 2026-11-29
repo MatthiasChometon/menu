@@ -1,9 +1,5 @@
 <script setup lang="ts">
-import {
-  CARD_SIZES,
-  preloadLinkOf,
-  type LocalImages,
-} from '../../../infrastructure/images/utils/localImages';
+import { CARD_SIZES, preloadLinkOf } from '../../../infrastructure/images/utils/localImages';
 import type { CustomRecipe } from '../../customCatalog/types/customCatalog.type';
 
 const { recipes, imageOf } = useRecipes();
@@ -88,13 +84,7 @@ const firstRecipe = shownEntries.value[0]?.recipe;
 const firstImage = firstRecipe === undefined ? undefined : imageOf(firstRecipe);
 if (firstImage !== undefined) {
   useHead({
-    link: [
-      preloadLinkOf(
-        firstImage,
-        CARD_SIZES,
-        useRuntimeConfig().public.localImages as unknown as LocalImages,
-      ),
-    ],
+    link: [preloadLinkOf(firstImage, CARD_SIZES, useImageData().localImages())],
   });
 }
 </script>
