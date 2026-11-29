@@ -9,7 +9,8 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { isAxiosError } from 'axios';
 import { firstValueFrom } from 'rxjs';
-import { retryTransient, type RetryOptions } from '../../../infrastructure/http/retry';
+import { retryTransient } from '../../../infrastructure/http/retry';
+import type { RetryOptions } from '../../../infrastructure/http/retry.type';
 import { CALLBACK_PATH, GOOGLE_ENDPOINTS, OAUTH_STATE, TRY_AGAIN_STATUSES } from './constants';
 import { stateCarrying } from './redirect';
 import { transientOf } from './transient';

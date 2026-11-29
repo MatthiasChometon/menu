@@ -1,11 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { sendNotification, setVapidDetails, WebPushError } from 'web-push';
+import { PUSH_TIMEOUT_MS } from './constants';
 import { PushDelivery, PushRecipient } from './type';
-
-// A push service that does not answer must not hold the caller: well under
-// the time a browser waits for the request that triggered the push.
-const PUSH_TIMEOUT_MS = 5000;
 
 @Injectable()
 export class PushService {

@@ -1,6 +1,7 @@
 import postgres from 'postgres';
 
 export const UNIQUE_VIOLATION = '23505';
+export const FOREIGN_KEY_VIOLATION = '23503';
 const MAX_CAUSE_DEPTH = 5;
 
 // The driver error sits under the ORM's own wrapper, as `cause`.

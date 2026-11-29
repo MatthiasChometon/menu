@@ -1,9 +1,6 @@
 import { isAxiosError } from 'axios';
-import {
-  isTransientStatus,
-  retryAfterMs,
-  type Transient,
-} from '../../../infrastructure/http/retry';
+import { isTransientStatus, retryAfterMs } from '../../../infrastructure/http/backoff';
+import type { Transient } from '../../../infrastructure/http/retry.type';
 
 // A reply we never got (timeout, connection reset) or one asking to come back
 // later. Not a refusal, so worth asking again.
