@@ -1,22 +1,19 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { graphqlDocument as document } from '../testing/graphql-documents';
 import { startTestApp, type TestApp } from '../testing/e2e-app';
-import { QUERIES } from './testing/operations';
+import { QUERIES } from './testing/queries';
+import { claimJob, queueJob, reportBug, requestImprovement } from './testing/actions';
+import { call } from './testing/call';
 import {
-  buildWorld,
-  call,
-  claimJob,
-  queueJob,
-  reportBug,
-  requestImprovement,
-  weekOfIndex,
-  weekPlanInput,
   dayOfIndex,
   foodInput,
   memberInput,
   recipeInput,
-  type World,
-} from './testing/world';
+  weekOfIndex,
+  weekPlanInput,
+} from './testing/inputs';
+import { buildWorld } from './testing/world';
+import type { World } from './testing/world.type';
 
 // The N+1 guard: the number of SQL statements an operation sends must not depend on how many
 // rows it returns. Counted through the Drizzle logger, so it is a number, not a duration: it
