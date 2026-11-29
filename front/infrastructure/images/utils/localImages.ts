@@ -6,9 +6,13 @@
 // Pure on purpose: the build script, the pages' head and the tests all read these same rules.
 export type LocalKind = 'recipe' | 'food' | 'equipment';
 
-/** Widths generated per kind, none above the source (recipes 1024 px, the others 768 px). */
+/**
+ * Widths generated per kind, none above the source (recipes 1024 px, the others 768 px). The recipe
+ * 672 sits where a 412-px phone at 1.75x (what Lighthouse emulates) lands: 665 px, so it fetches
+ * a 20 KB picture instead of the 768 one.
+ */
 export const IMAGE_WIDTHS: Record<LocalKind, readonly number[]> = {
-  recipe: [320, 480, 768, 1024],
+  recipe: [320, 480, 672, 768, 1024],
   food: [160, 320, 480],
   equipment: [160, 320],
 };

@@ -27,7 +27,7 @@ describe('local images', () => {
     const source = localSourceOf('/img/recipe/bowl.abc-768.webp', local);
 
     expect(source?.avifSrcset).toBe(
-      '/img/recipe/bowl.abc-320.avif 320w, /img/recipe/bowl.abc-480.avif 480w, /img/recipe/bowl.abc-768.avif 768w, /img/recipe/bowl.abc-1024.avif 1024w',
+      '/img/recipe/bowl.abc-320.avif 320w, /img/recipe/bowl.abc-480.avif 480w, /img/recipe/bowl.abc-672.avif 672w, /img/recipe/bowl.abc-768.avif 768w, /img/recipe/bowl.abc-1024.avif 1024w',
     );
     expect(source?.webpSrcset.split(', ')).toHaveLength(IMAGE_WIDTHS.recipe.length);
     expect([source?.width, source?.height]).toEqual([1024, 640]);
