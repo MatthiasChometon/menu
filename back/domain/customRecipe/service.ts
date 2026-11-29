@@ -2,7 +2,8 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { CustomFoodRepository } from '../customFood/repository';
 import { CustomRecipeRepository } from './repository';
 import type { CustomRecipeDraft, CustomRecipeIngredient, CustomRecipeRecord } from './type';
-import { customRecipeConstraints, isCustomFoodId } from './utils';
+import { customRecipeConstraints } from './constants';
+import { isCustomFoodId } from './custom-food-id';
 
 @Injectable()
 export class CustomRecipeService {

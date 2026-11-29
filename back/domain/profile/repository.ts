@@ -6,7 +6,7 @@ import { MeasurementsInput } from './input';
 import { MeasurementsMapper } from './measurements.mapper';
 import { profile } from './schema';
 import { ProfileRecord } from './type';
-import { profileConstraints } from './utils';
+import { profileConstraints } from './constants';
 
 @Injectable()
 export class ProfileRepository {

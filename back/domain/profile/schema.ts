@@ -1,6 +1,11 @@
 import { integer, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { user } from '../user/schema';
-import { Appetite, DailyActivity, Goal, Sex, StarchQuality, TrainingType } from './enum';
+import { Appetite } from './enum/appetite';
+import { DailyActivity } from './enum/daily-activity';
+import { Goal } from './enum/goal';
+import { Sex } from './enum/sex';
+import { StarchQuality } from './enum/starch-quality';
+import { TrainingType } from './enum/training-type';
 
 // One profile per account: the enums are stored as text so a new answer can be
 // added without a migration dance on a Postgres enum type.

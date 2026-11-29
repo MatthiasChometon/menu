@@ -1,4 +1,4 @@
-import { Field, ID, InputType, Int } from '@nestjs/graphql';
+import { Field, InputType, Int } from '@nestjs/graphql';
 import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -9,38 +9,17 @@ import {
   IsInt,
   IsNotEmpty,
   IsString,
-  IsUUID,
-  Matches,
   Max,
   MaxLength,
   Min,
   ValidateNested,
 } from 'class-validator';
-import { CustomRecipeSlot } from './enum';
-import { customRecipeConstraints, FOOD_ID } from './utils';
+import { customRecipeConstraints } from '../constants';
+import { CustomRecipeSlot } from '../enum';
+import { CustomRecipeIngredientInput } from './custom-recipe-ingredient.input';
 
-const {
-  maxNameLength,
-  maxIngredients,
-  maxSteps,
-  maxStepLength,
-  maxGramsPerIngredient,
-  maxPrepMinutes,
-} = customRecipeConstraints();
-
-@InputType()
-export class CustomRecipeIngredientInput {
-  @Field(() => String)
-  @IsString()
-  @Matches(FOOD_ID, { message: 'foodId must be a plain food identifier.' })
-  foodId!: string;
-
-  @Field(() => Int)
-  @IsInt()
-  @Min(1)
-  @Max(maxGramsPerIngredient)
-  grams!: number;
-}
+const { maxNameLength, maxIngredients, maxSteps, maxStepLength, maxPrepMinutes } =
+  customRecipeConstraints();
 
 @InputType({ description: 'A recipe to keep alongside the site catalogue.' })
 export class CustomRecipeInput {
@@ -81,11 +60,4 @@ export class CustomRecipeInput {
   @Field(() => Boolean)
   @IsBoolean()
   batch!: boolean;
-}
-
-@InputType()
-export class UpdateCustomRecipeInput extends CustomRecipeInput {
-  @Field(() => ID)
-  @IsUUID()
-  id!: string;
 }

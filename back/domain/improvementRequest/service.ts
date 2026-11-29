@@ -4,19 +4,10 @@ import { MailService } from '../../infrastructure/mail/service';
 import { Admins } from '../auth/admin/admins.service';
 import { User } from '../user/model';
 import { improvementRequestEmail } from './emails';
-import type { RequestImprovementInput } from './input';
+import { DURATION_MS, NOTICE_CAPS } from './constants';
+import type { RequestImprovementInput } from './input/request-improvement.input';
 import { ImprovementRequestRepository } from './repository';
 import type { ImprovementRequestRecord } from './type';
-
-const HOUR_MS = 60 * 60 * 1000;
-const DAY_MS = 24 * HOUR_MS;
-
-// The cap is on the announcements, never on the ideas: a row costs nothing, an
-// email that pulls someone out of what they were doing costs a great deal.
-// Somebody bursting with suggestions still gets every one saved and every one
-// on the screen; only the notices past the fourth of an hour go quiet.
-const NOTICES_PER_HOUR = 3;
-const NOTICES_PER_DAY = 10;
 
 @Injectable()
 export class ImprovementRequestService {
@@ -74,12 +65,18 @@ export class ImprovementRequestService {
     requester: User,
   ): Promise<number | undefined> {
     const now = Date.now();
-    const filedToday = await this.requests.countSince(requester.id, new Date(now - DAY_MS));
-    const filedThisHour = await this.requests.countSince(requester.id, new Date(now - HOUR_MS));
+    const filedToday = await this.requests.countSince(
+      requester.id,
+      new Date(now - DURATION_MS.day),
+    );
+    const filedThisHour = await this.requests.countSince(
+      requester.id,
+      new Date(now - DURATION_MS.hour),
+    );
 
     // Counted including the one just filed, so the fourth of an hour is the
     // first to go unannounced. The idea itself is already safe.
-    if (filedThisHour > NOTICES_PER_HOUR || filedToday > NOTICES_PER_DAY) {
+    if (filedThisHour > NOTICE_CAPS.perHour || filedToday > NOTICE_CAPS.perDay) {
       this.logger.warn(
         `Proposition ${record.id} enregistrée sans notification : ${filedToday} en 24 h pour ${requester.email}`,
       );

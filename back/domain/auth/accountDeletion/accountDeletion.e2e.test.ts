@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { startTestApp, type TestApp } from '../../../infrastructure/testing/e2e-app';
-import { Goal, StarchQuality, TrainingType } from '../../profile/enum';
+import { Goal } from '../../profile/enum/goal';
+import { StarchQuality } from '../../profile/enum/starch-quality';
+import { TrainingType } from '../../profile/enum/training-type';
 import { buildMeasurements } from '../../profile/testing/measurements.builder';
 
 // The suite only has two invited addresses, so the tests take turns rather

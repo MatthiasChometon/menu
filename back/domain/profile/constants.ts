@@ -1,4 +1,7 @@
-import { DailyActivity, Goal, Sex, StarchQuality, TrainingType } from './enum';
+import { DailyActivity } from './enum/daily-activity';
+import { Goal } from './enum/goal';
+import { StarchQuality } from './enum/starch-quality';
+import { TrainingType } from './enum/training-type';
 
 export const profileConstraints = (): {
   minAge: number;
@@ -87,14 +90,7 @@ export const fiberPerThousandKcal = (): Record<StarchQuality, number> => ({
   [StarchQuality.REFINED]: 12,
 });
 
-export const restingEnergy = (
-  sex: Sex,
-  age: number,
-  heightCm: number,
-  weightKg: number,
-): number => {
-  // Mifflin-St Jeor, the formula that predicts resting expenditure most
-  // accurately without a body-fat measurement.
-  const base = 10 * weightKg + 6.25 * heightCm - 5 * age;
-  return sex === Sex.MALE ? base + 5 : base - 161;
-};
+// On a small allowance fat may take at most this share of what protein leaves.
+export const FAT_SHARE_OF_REMAINING_KCAL = 0.45;
+
+export const KCAL_PER_GRAM = { protein: 4, fat: 9, carbs: 4 };

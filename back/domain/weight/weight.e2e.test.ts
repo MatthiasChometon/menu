@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { startTestApp, type TestApp } from '../../infrastructure/testing/e2e-app';
-import { weightEntryConstraints } from './utils';
+import { weightEntryConstraints } from './constants';
 
 const OWNER = 'admin@example.com';
 const SOMEBODY_ELSE = 'someone-else@example.com';

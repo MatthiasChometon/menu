@@ -3,7 +3,8 @@ import { Args, ID, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { CurrentUser } from '../auth/currentUser/current-user';
 import { AuthGuard } from '../auth/currentUser/guard';
 import { User } from '../user/model';
-import { CustomRecipeInput, UpdateCustomRecipeInput } from './input';
+import { CustomRecipeInput } from './input/custom-recipe.input';
+import { UpdateCustomRecipeInput } from './input/update-custom-recipe.input';
 import { CustomRecipe } from './model';
 import { CustomRecipeService } from './service';
 
