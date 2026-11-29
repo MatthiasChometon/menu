@@ -9,7 +9,8 @@ import { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { AppModule } from './app.module';
 import { listenPort, validateEnvironment } from './infrastructure/config/env';
 import { underPassenger } from './infrastructure/config/runtime';
-import { configureApp, createAdapter } from './infrastructure/http/setup';
+import { createAdapter } from './infrastructure/http/adapter';
+import { configureApp } from './infrastructure/http/setup';
 
 // Phusion Passenger, which is what the shared host runs, opens the listening
 // socket itself and hands the process a ready one: the port given to listen()

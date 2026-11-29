@@ -9,7 +9,8 @@ import { AppModule } from '../../app.module';
 import { BackgroundTasks } from '../background/service';
 import { DATABASE, DATABASE_CLIENT, type Database, type DatabaseClient } from '../database/token';
 import { MAIL_TRANSPORT, type MailMessage } from '../mail/token';
-import { configureApp, createAdapter } from '../http/setup';
+import { createAdapter } from '../http/adapter';
+import { configureApp } from '../http/setup';
 
 const MIGRATIONS_FOLDER = './infrastructure/database/migrations';
 
