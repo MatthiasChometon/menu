@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { productsFromReference } from './seeder';
+import { productsFromReference } from './mapper';
 
 describe('reading the product reference', () => {
   it('keeps the barcode, the size and the price in cents', () => {
