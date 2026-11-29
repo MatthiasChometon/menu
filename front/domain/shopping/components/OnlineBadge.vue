@@ -1,5 +1,15 @@
 <script setup lang="ts">
-const isOnline = useOnline();
+const online = useOnline();
+
+// The prerendered page cannot know the connection, so it says "online" and the
+// badge only turns to the real state once mounted. Left out until then, it
+// arrived after the first paint and wrapped onto a line of its own, pushing the
+// whole list down.
+const isMounted = ref(false);
+onMounted((): void => {
+  isMounted.value = true;
+});
+const isOnline = computed((): boolean => !isMounted.value || online.value);
 </script>
 
 <template>

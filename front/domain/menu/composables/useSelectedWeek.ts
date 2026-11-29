@@ -30,7 +30,7 @@ export const useSelectedWeek = (): {
   const { menuFor } = useComposedMenu();
   const { isWithin, statusOf } = useWeekStatus();
   const { user } = useAuth();
-  const { profile } = useProfile();
+  const { profile, isLoading: isLoadingProfile } = useProfile();
 
   // The example week the app ships with, shown to anybody not signed in.
   const demoMenu = computed((): Menu | undefined => menus[0]);
@@ -65,7 +65,7 @@ export const useSelectedWeek = (): {
     pending: isLoading,
     error,
     refresh,
-  } = useAsyncData<Menu | undefined>(
+  } = useAsyncData<Menu | null | undefined>(
     'menu:shown',
     async (): Promise<Menu | undefined> => {
       if (user.value === undefined || profile.value === undefined) return undefined;
@@ -75,8 +75,11 @@ export const useSelectedWeek = (): {
     { watch: [user, profile, selectedWeek], default: (): undefined => undefined },
   );
 
+  // A page prerendered for a visitor carries this entry as `null` (the payload has no undefined),
+  // and an account's first client render reads it back as is: it has to mean "no week" like
+  // undefined does, or every `!== undefined` guard below lets it through to a property read.
   const selectedMenu = computed((): Menu | undefined =>
-    user.value === undefined ? demoMenu.value : ownMenu.value,
+    user.value === undefined ? demoMenu.value : (ownMenu.value ?? undefined),
   );
 
   return {
@@ -84,7 +87,12 @@ export const useSelectedWeek = (): {
     weekOptions,
     selectedMenu,
     isDemo: computed((): boolean => user.value === undefined && selectedMenu.value !== undefined),
-    isLoading: computed((): boolean => isLoading.value),
+    // Also while the profile is still on its way: the week cannot be asked for before it, and
+    // between the two the reader would see the "nothing composed" state for a moment, then the
+    // skeleton, then the list.
+    isLoading: computed(
+      (): boolean => isLoading.value || (user.value !== undefined && isLoadingProfile.value),
+    ),
     hasFailed: computed((): boolean => error.value !== undefined),
     retry: refresh,
     isThisWeek: computed(

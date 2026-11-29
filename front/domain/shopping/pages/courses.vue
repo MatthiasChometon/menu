@@ -123,8 +123,10 @@ useSeoMeta({ title: (): string => t('shopping.title') });
     </UButton>
 
     <!-- While a signed-in week is loading, hold the space with a skeleton rather
-         than flash the empty state before the list arrives. -->
-    <div v-if="isLoading" class="space-y-4 py-8" aria-hidden="true">
+         than flash the empty state before the list arrives. Both skeletons are at least a
+         screen tall: shorter, the footer (below the fold on the prerendered list) comes into
+         view while they stand and is pushed out again by the list, a layout shift of its own. -->
+    <div v-if="isLoading" class="min-h-svh space-y-4 py-8" aria-hidden="true">
       <USkeleton class="h-24 rounded-2xl" />
       <USkeleton class="h-40 rounded-2xl" />
       <USkeleton class="h-40 rounded-2xl" />
@@ -149,7 +151,7 @@ useSeoMeta({ title: (): string => t('shopping.title') });
             <h1 class="font-serif text-4xl tracking-tight">{{ $t('shopping.title') }}</h1>
             <p class="mt-1 text-muted">{{ $t('shopping.lead') }}</p>
           </div>
-          <ShoppingOnlineBadge v-if="isMounted" />
+          <ShoppingOnlineBadge />
         </div>
         <!-- The basket is per week: without saying which, a list built for next
              week reads as a mistake in this one. -->
@@ -247,7 +249,7 @@ useSeoMeta({ title: (): string => t('shopping.title') });
            then swapping them for a skeleton made the whole list appear,
            vanish and come back — and the numbers in between were for one
            person in a house of three. -->
-      <div v-if="!isListShown" class="mt-6 space-y-4">
+      <div v-if="!isListShown" class="mt-6 min-h-svh space-y-4">
         <USkeleton v-for="row in 4" :key="row" class="h-24 rounded-xl" />
         <span class="sr-only">{{ $t('accessibility.loading') }}</span>
       </div>
