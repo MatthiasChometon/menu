@@ -1,9 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { OPERATION_CLASS, REST_ROUTES } from '../../../devops/load/budgets';
 import { startTestApp, type TestApp } from '../testing/e2e-app';
-import { graphqlOperations, restRoutes } from './discover';
-import { MUTATIONS, QUERIES } from './operations';
-import { buildRest } from './rest';
+import { graphqlOperations, restRoutes } from './testing/discover';
+import { MUTATIONS, QUERIES } from './testing/operations';
+import { buildRest } from './testing/rest';
 
 // Nothing the API offers may go without a time budget in the back tests and a scenario in the
 // k6 suite. The expected set comes from the API itself (its schema and its controllers), so a

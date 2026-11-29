@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { BUDGET_MS } from '../testing/time-budget';
+import { BUDGET_MS } from '../../testing/time-budget';
 import {
   call,
   claimJob,

@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { expectPresent, type GraphqlResponse, type TestApp } from '../testing/e2e-app';
+import { expectPresent, type GraphqlResponse, type TestApp } from '../../testing/e2e-app';
 
 /** What a person who has used the app for months holds: far from an empty database. */
 export const SEED = {

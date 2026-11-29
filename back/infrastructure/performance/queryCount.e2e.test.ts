@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startTestApp, type TestApp } from '../testing/e2e-app';
-import { QUERIES } from './operations';
+import { QUERIES } from './testing/operations';
 import {
   buildWorld,
   call,
@@ -15,7 +15,7 @@ import {
   memberInput,
   recipeInput,
   type World,
-} from './world';
+} from './testing/world';
 
 // The N+1 guard: the number of SQL statements an operation sends must not depend on how many
 // rows it returns. Counted through the Drizzle logger, so it is a number, not a duration: it

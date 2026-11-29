@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startTestApp, type TestApp } from '../testing/e2e-app';
-import { buildWorld, call, needs, weekOfIndex, weekPlanInput, type World } from './world';
+import { buildWorld, call, needs, weekOfIndex, weekPlanInput, type World } from './testing/world';
 
 // The N+1 guard for the mutations that write a list: the statements they send must not grow with
 // the length of the list they are given, and a list nobody bounds must be refused, not stored.

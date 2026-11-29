@@ -4,7 +4,7 @@ import { ModulesContainer } from '@nestjs/core';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Kind, parse, type DefinitionNode } from 'graphql';
-import type { TestApp } from '../testing/e2e-app';
+import type { TestApp } from '../../testing/e2e-app';
 
 // What the API really offers, read from the code that declares it and not from a list kept next
 // to the tests: the schema the app wrote when it started, and the routes of its controllers.
