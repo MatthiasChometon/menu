@@ -28,6 +28,8 @@ more complexity than it removes (YAGNI, no interface + factory for a single impl
 - [ ] A slice that holds nothing specific any more is merged into the slice that uses it; a slice that grows too big is split by business sub-domain.
 - [ ] File names never repeat their folder (`infrastructure/graphql/module.ts`, `domain/plant/Card.vue`).
 - [ ] Tests live next to the code they test, in the slice; no global `test/` folder.
+- [ ] One file holds one thing, named by the file: `resolver.ts` is the resolver class only (same for controller, service, repository, module, guard; a `.vue` file is its component). Everything else moves to its own file in the slice: mapping to models or DTOs in `mapper.ts`, constants in `constants.ts` (named, commented objects), types in `*.type.ts`, errors in `errors.ts`, validators in their own file. A file over ~200 lines, a function over ~30 lines, a Vue script over ~100 lines or a template over ~150 lines is a signal to split by responsibility.
+- [ ] A file that only serves tests (harness, builder, fixture, stub, fake API, e2e helper, GraphQL test document) lives in `<slice>/testing/`, back and front; helpers shared between slices live in `infrastructure/testing/`. No test-only file at the root of a slice or beside production code.
 - [ ] Logic repeated across slices is extracted once (injectable helper back, composable front).
 - [ ] No dead code: unused exports, files, dependencies, scripts and feature flags are removed.
 
@@ -169,6 +171,7 @@ more complexity than it removes (YAGNI, no interface + factory for a single impl
 - [ ] Performance is tested, not assumed: a k6 suite covers every API operation with per-operation p95 / p99 thresholds that fail CI (`devops/load/budgets.ts`), and the full profiles (load, spike, stress, soak, breakpoint) run weekly on a replica held to production limits, never against production.
 - [ ] Time budgets come from UX rules (100 ms feedback, INP 200 ms, 400 ms Doherty for mutations, 1 s main content after navigation, LCP 2.5 s cold, CLS 0.1, progress over 1 s): code slower than its budget is a bug, never a reason to raise the budget.
 - [ ] Code tests fail when too slow: operation median over >= 10 calls under its budget, SQL query count per request constant (N+1 guard), explicit `testTimeout`, screen timings in Playwright with CPU throttling, Lighthouse CI budgets on the CI runner only.
+- [ ] No GraphQL operation in an exported string: the back schema is code-first (generated `infrastructure/graphql/schema.gql`), so test operations are `.graphql` documents in `<slice>/testing/`, loaded by the shared helper of `infrastructure/testing/` and validated against the generated schema by one test. A query used by one test may stay inline. The front keeps its operations in `.gql` files.
 
 ## 10. Front (Nuxt, Vue)
 
@@ -183,6 +186,7 @@ more complexity than it removes (YAGNI, no interface + factory for a single impl
 - [ ] The front reacts to the error `code` (`UNAUTHENTICATED`, `FORBIDDEN`, …), never to the message text.
 - [ ] Global state is minimal: props down, events up; `useState` only for the session user or a genuinely app-wide command.
 - [ ] Business rules are not hidden in components; components stay thin and presentational; pages orchestrate.
+- [ ] Pure front rules (no Vue, no I/O, no `$i18n`: computations, formatting, guards) live in `<slice>/rules/<subject>.ts`, one subject per file, unit-tested beside it; components and composables call them instead of holding the logic. A `rules/` folder is not a `utils/` dumping ground: a rule shared by several slices moves to the infrastructure layer that owns the concern.
 - [ ] `defineProps` is always destructured with inline defaults (never `withDefaults`, never `props.x`).
 - [ ] A long page or component is split by action / responsibility (dialogs, forms, lists in their own components).
 - [ ] Every view that loads data handles the four states: skeleton that mirrors the final layout (with an `sr-only` loading text), error with a retry button, empty state with help text and a call to action, reload without flashing the skeleton (`aria-busy`).
