@@ -5,23 +5,10 @@ import { AuthGuard } from '../auth/currentUser/guard';
 import { AdminGuard } from '../auth/admin/guard';
 import { User } from '../user/model';
 import { ImprovementStatusInput, RequestImprovementInput } from './input';
+import { presentImprovementRequest } from './mapper';
 import { ImprovementRequest } from './model';
 import { ImprovementRequestRepository, type RequestWithRequester } from './repository';
 import { ImprovementRequestService } from './service';
-import type { ImprovementRequestRecord } from './type';
-
-const present = (
-  record: ImprovementRequestRecord,
-  requesterEmail: string | null,
-): ImprovementRequest => ({
-  id: record.id,
-  importance: record.importance,
-  message: record.message,
-  context: record.context,
-  status: record.status,
-  requestedBy: requesterEmail,
-  createdAt: record.createdAt.toISOString(),
-});
 
 @Resolver(() => ImprovementRequest)
 export class ImprovementRequestResolver {
@@ -40,7 +27,7 @@ export class ImprovementRequestResolver {
   ): Promise<ImprovementRequest> {
     const record = await this.service.request(user, input);
 
-    return present(record, user.email);
+    return presentImprovementRequest(record, user.email);
   }
 
   // Reuses the same administrators as the reports screen — one guest list for
@@ -54,7 +41,7 @@ export class ImprovementRequestResolver {
     const records = await this.requests.findAll();
 
     return records.map((record: RequestWithRequester): ImprovementRequest =>
-      present(record, record.requesterEmail),
+      presentImprovementRequest(record, record.requesterEmail),
     );
   }
 
@@ -68,6 +55,6 @@ export class ImprovementRequestResolver {
   ): Promise<ImprovementRequest | undefined> {
     const record = await this.requests.setStatus(input.id, input.status);
 
-    return record === undefined ? undefined : present(record, null);
+    return record === undefined ? undefined : presentImprovementRequest(record, null);
   }
 }
