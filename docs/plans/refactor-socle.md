@@ -763,3 +763,10 @@ simulated LCP, so the -150 KB gz target is out of reach without dropping Nuxt UI
 - Real causes of the `/courses` (account) CLS 0.1-0.29 and 20 s timeout, found with a mutation + layout-shift probe at a 5x slowdown, fixed with no budget touched:
   `useAsyncData('menu:shown')` came back as `null` from the prerender payload and crashed a guard (`reading 'weekOf'`, then hydration error page); `OnlineBadge` was added after mount and wrapped onto its own line (+38 px on the whole list); the "nothing composed" state flashed between the profile and the week loading (`isLoading` now also covers the profile). Local CLS 0.017-0.019 over 6 cold loads (was 0.13-0.29).
 - Lighthouse still red (runner benchmarkIndex 2962): TBT `/` 244 (215-265), `/courses` 212 (85-.), `/composer` 183 ok; LCP recette 2559 (limit 2500). Same marginal figures as the previous cuts: the entry script is the one long task (about 300 ms simulated) and earlier attempts (lazy hydration, message splitting, CSS inlining) were worse or inside the +-30 ms noise. Needs a real reduction of the entry script work; not found within this session, thresholds left untouched.
+
+### 2026-11-29 - M15, fewer font fallback faces (first layout)
+
+- Profile of `/` (mobile, 4x CPU slowdown, local): the first Layout task costs about 670 ms, partly because `@nuxt/fonts` emitted 29 `@font-face` rules, 9 of them metric fallback faces (Arial, Helvetica Neue, Segoe UI, Noto Sans, Liberation Sans, Georgia, Times New Roman, Noto Serif, Liberation Serif), each with several `local()` sources the first layout has to resolve.
+- Change: `fonts.families[].fallbacks` set explicitly (Arial + Liberation Sans for the sans, Georgia + Liberation Serif for the serif), so 4 fallback faces remain. Fonts, weights, texts and rendering unchanged.
+- Measured locally after the change: Layout tasks of `/` at 4x about 390-430 ms instead of about 670 ms. TBT and LCP on CI to be confirmed by the `lighthouse` check of this PR (before: TBT `/` 244, `/courses` 212, `/composer` 183; LCP recipe 2559).
+- No budget, threshold, baseline or `lighthouserc*.cjs` touched.
