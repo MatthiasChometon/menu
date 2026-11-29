@@ -5,5 +5,7 @@
 // prerender never had (a mismatch, and the week never loads). Until the chunk lands the page
 // reads the photographs it came with, then the whole data (the state is reactive).
 export default defineNuxtPlugin((): void => {
-  void useImageData().load();
+  useImageData()
+    .load()
+    .catch((): undefined => undefined);
 });
