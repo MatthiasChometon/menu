@@ -5,7 +5,8 @@ import { user } from '../user/schema';
 import { PasswordService } from './emailAndPassword/password.service';
 import { GoogleOAuth } from './google/service';
 import { UserRepository } from '../user/repository';
-import { AuthTokenRepository, EMAIL_VERIFICATION } from './tokens/repository';
+import { EMAIL_VERIFICATION } from './tokens/constants';
+import { AuthTokenRepository } from './tokens/repository';
 
 const EMAIL = 'admin@example.com';
 const PASSWORD = 'a-long-enough-password';

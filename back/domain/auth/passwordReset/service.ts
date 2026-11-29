@@ -7,15 +7,10 @@ import { UserMapper } from '../../user/mapper';
 import { UserRepository } from '../../user/repository';
 import { PasswordService } from '../emailAndPassword/password.service';
 import { frontUrl } from '../front-url';
-import { AuthTokenRepository, PASSWORD_RESET } from '../tokens/repository';
+import { PASSWORD_RESET } from '../tokens/constants';
+import { AuthTokenRepository } from '../tokens/repository';
+import { PASSWORD_RESET_LINK } from './constants';
 import { passwordResetEmail } from './emails';
-
-// An hour. Shorter than a verification link, because this one changes a
-// password rather than confirming an address, and because somebody asking for
-// it is at their keyboard right now.
-const TTL_MS = 60 * 60 * 1000;
-
-const RESET_PATH = '/reinitialisation';
 
 @Injectable()
 export class PasswordResetService {
@@ -39,8 +34,8 @@ export class PasswordResetService {
       const record = await this.users.findRecordByEmail(email);
       if (record === undefined) return;
 
-      const token = await this.tokens.issue(record.id, PASSWORD_RESET, TTL_MS);
-      const url = `${frontUrl(this.config)}${RESET_PATH}?token=${token}`;
+      const token = await this.tokens.issue(record.id, PASSWORD_RESET, PASSWORD_RESET_LINK.ttlMs);
+      const url = `${frontUrl(this.config)}${PASSWORD_RESET_LINK.path}?token=${token}`;
 
       await this.mail.send(passwordResetEmail(record.email, url, record.locale));
     });
