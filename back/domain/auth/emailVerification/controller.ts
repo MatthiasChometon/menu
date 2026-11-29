@@ -1,6 +1,6 @@
 import { Body, Controller, HttpCode, Post, Res } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import { AUTH_WINDOW_MS, AUTH_ATTEMPTS } from '../../../infrastructure/http/throttler.module';
+import { AUTH_WINDOW_MS, AUTH_ATTEMPTS } from '../../../infrastructure/http/constants';
 // Decorated signatures need type-only imports under isolatedModules +
 // emitDecoratorMetadata, otherwise TS1272.
 import type { FastifyReply } from 'fastify';

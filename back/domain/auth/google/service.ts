@@ -9,13 +9,9 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { isAxiosError } from 'axios';
 import { firstValueFrom } from 'rxjs';
-import {
-  isTransientStatus,
-  retryAfterMs,
-  retryTransient,
-  type RetryOptions,
-  type Transient,
-} from '../../../infrastructure/http/retry';
+import { isTransientStatus, retryAfterMs } from '../../../infrastructure/http/backoff';
+import { retryTransient } from '../../../infrastructure/http/retry';
+import type { RetryOptions, Transient } from '../../../infrastructure/http/retry.type';
 import { GoogleProfile, GoogleTokens } from './type';
 import { stateCarrying } from './redirect';
 

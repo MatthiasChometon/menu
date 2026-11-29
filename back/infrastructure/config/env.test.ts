@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_PORT, listenPort, validateEnvironment } from './env';
+import { DEFAULT_PORT } from './constants';
+import { listenPort, validateEnvironment } from './env';
 
 const valid = { DATABASE_URL: 'postgres://menu@localhost/menu', JWT_SECRET: 'a-secret' };
 

@@ -1,20 +1,11 @@
-export const DEFAULT_PORT = 3779;
-
-type RawEnvironment = Record<string, unknown>;
-
-const isBlank = (value: unknown): boolean => typeof value !== 'string' || value.trim() === '';
-
-const isPort = (value: string): boolean => {
-  const port = Number(value);
-  return Number.isInteger(port) && port > 0 && port <= 65_535;
-};
-
-const isCount = (value: string): boolean => /^\d+$/.test(value.trim());
+import { DEFAULT_PORT, REQUIRED_VARIABLES } from './constants';
+import type { RawEnvironment } from './env.type';
+import { isBlank, isCount, isPort } from './validators';
 
 const missingRequired = (raw: RawEnvironment): string[] =>
-  ['DATABASE_URL', 'JWT_SECRET']
-    .filter((name): boolean => isBlank(raw[name]))
-    .map((name): string => `${name} is required`);
+  REQUIRED_VARIABLES.filter((name): boolean => isBlank(raw[name])).map(
+    (name): string => `${name} is required`,
+  );
 
 // A numeric variable that is set but not a number only fails later, far from
 // its cause (a mail transport on port NaN), so it is refused here.
