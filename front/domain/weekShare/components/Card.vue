@@ -5,7 +5,7 @@
 const { menu } = defineProps<{ menu: Menu }>();
 
 const canvasRef = useTemplateRef<HTMLCanvasElement>('canvas');
-const { draw } = useWeekShareCard();
+const { draw, downloadOrFail, shareOrFail } = useWeekShareCard();
 const dataOf = useWeekShareCardData((): Menu => menu);
 
 const redraw = async (): Promise<void> => {
@@ -19,6 +19,8 @@ const { download, share } = useCardExport({
   canvas: (): HTMLCanvasElement | null => canvasRef.value,
   draw: redraw,
   filename: (): string => `menu-${menu.weekOf}.png`,
+  downloadOrFail,
+  shareOrFail,
 });
 
 defineExpose({ download, shareCard: share });

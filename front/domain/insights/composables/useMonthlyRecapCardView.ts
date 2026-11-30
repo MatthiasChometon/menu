@@ -23,7 +23,7 @@ export const useMonthlyRecapCardView = (
   const { entries, hasFailed: hasEntriesFailed, refresh: refreshEntries } = useWeightLog();
   const { menuOf } = useMenu();
   const { recapOf } = useMonthlyRecap();
-  const { draw, canShareFiles } = useMonthlyRecapCard();
+  const { draw, downloadOrFail, shareOrFail, canShareFiles } = useMonthlyRecapCard();
   const { nameOf } = useFoodFormat();
   const { t } = useNuxtApp().$i18n;
   const isSharing = ref(false);
@@ -68,6 +68,8 @@ export const useMonthlyRecapCardView = (
     canvas: (): HTMLCanvasElement | null => canvas.value,
     draw: drawCard,
     filename,
+    downloadOrFail,
+    shareOrFail,
   });
 
   const onDownload = (): Promise<void> => run(download);
