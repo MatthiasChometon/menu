@@ -6,7 +6,7 @@ const reasonOf = (value: unknown): unknown =>
 
 export default defineNuxtPlugin((nuxtApp): void => {
   const { dsn, hosts } = useRuntimeConfig().public.sentry;
-  const address = String(dsn ?? '').trim();
+  const address = dsn.trim();
 
   // No address to report to is the normal state of a local checkout, and any
   // other host than the deployed one is not production. Calling init anyway
