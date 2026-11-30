@@ -11,7 +11,7 @@ export default defineNuxtPlugin((nuxtApp): void => {
   // No address to report to is the normal state of a local checkout, and any
   // other host than the deployed one is not production. Calling init anyway
   // would file local and preview failures as production issues.
-  if (address.length === 0 || !isReportingHost(window.location.hostname, hosts)) return;
+  if (address === '' || !isReportingHost(location.hostname, hosts)) return;
 
   configureSentry({
     app: nuxtApp.vueApp,
