@@ -16,7 +16,7 @@ export const useProfile = (): {
 } => {
   // Not loaded until the browser has mounted: the prerender has no profile and the first client render
   // must say the same, or hydration finds a skeleton where the server wrote the default targets.
-  const isMounted = useMountedStaged();
+  const isMounted = useMounted();
   // Same reasoning as the session: browser-only, so the prerender never calls
   // the API, and one shared request across the components that read it.
   const { data, status, error, refresh } = useAsyncData(

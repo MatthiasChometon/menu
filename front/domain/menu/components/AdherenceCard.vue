@@ -3,7 +3,7 @@
 // actually happened, so it is passed in rather than derived again here.
 const { adherenceMenu } = defineProps<{ adherenceMenu: Menu | undefined }>();
 
-const isMounted = useMountedStaged();
+const isMounted = useMounted();
 const { rate, eatenCount, totalCount, history } = useAdherence(
   (): Menu | undefined => adherenceMenu,
 );
