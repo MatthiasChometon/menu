@@ -1,18 +1,22 @@
+import { isReportingHost } from '../rules/reportingHost';
 import { configureSentry, ensureSentry } from '../utils/sentryClient';
 
 const reasonOf = (value: unknown): unknown =>
   value instanceof ErrorEvent ? (value.error ?? value.message) : value;
 
 export default defineNuxtPlugin((nuxtApp): void => {
-  const dsn = useRuntimeConfig().public.sentry.dsn.trim();
+  const { dsn, hosts } = useRuntimeConfig().public.sentry;
+  const address = String(dsn ?? '').trim();
 
-  // No address to report to is the normal state of a local checkout. Calling
-  // init anyway would warn on every page load about a decision nobody made.
-  if (dsn.length === 0) return;
+  // No address to report to is the normal state of a local checkout, and any
+  // other host than the deployed one is not production. Calling init anyway
+  // would file local and preview failures as production issues.
+  if (address.length === 0 || !isReportingHost(window.location.hostname, hosts)) return;
 
   configureSentry({
     app: nuxtApp.vueApp,
-    dsn,
+    dsn: address,
+    environment: 'production',
     // Errors only. Tracing on a static site that talks to one API would buy
     // numbers nobody reads, at the price of a request per page view.
     tracesSampleRate: 0,
