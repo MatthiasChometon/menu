@@ -1,8 +1,9 @@
+import { isString } from '../guards/shopping.guards';
+
 // One basket per week, kept for the life of the app: the week can change under
 // the caller when planning ahead, so the storage is resolved on every read
 // rather than bound once.
 const { storedValue, isArrayOf } = useStoredValue();
-const isString = (value: unknown): value is string => typeof value === 'string';
 
 const baskets = new Map<string, Ref<string[]>>();
 

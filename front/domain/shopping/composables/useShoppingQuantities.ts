@@ -1,20 +1,11 @@
 import type { Eater } from '../../profile/composables/useHouseholdQuantities';
+import { isEater } from '../guards/shopping.guards';
 
 // The people the week is cooked for, kept on the device. The household is read
 // over the network, and this list is needed in a shop with no signal: without a
 // copy, the quantities would silently fall back to one person exactly where
 // they are read out loud.
 const { storedValue, isArrayOf } = useStoredValue();
-
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null;
-
-const isEater = (value: unknown): value is Eater =>
-  isObject(value) &&
-  typeof value.id === 'string' &&
-  typeof value.name === 'string' &&
-  isObject(value.targets) &&
-  typeof value.targets.kcal === 'number';
 
 const cachedEaters = (): Ref<Eater[]> =>
   storedValue<Eater[]>('shopping:eaters', [], isArrayOf(isEater));
