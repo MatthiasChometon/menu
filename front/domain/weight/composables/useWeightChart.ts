@@ -1,6 +1,10 @@
+import type { WeightEntry } from '../types/weight.type';
+
 export type ChartPoint = { x: number; y: number };
 export type ChartDomain = { minDate: string; maxDate: string };
 export type ChartRange = { min: number; max: number };
+export type YTick = { y: number; label: string };
+export type XTick = { x: number; label: string; anchor: 'start' | 'middle' | 'end' };
 
 const WIDTH = 320;
 const HEIGHT = 160;
@@ -17,6 +21,14 @@ export const useWeightChart = (): {
   pathOf: (points: ChartPoint[]) => string;
   lengthOf: (points: ChartPoint[]) => number;
   bandPolygonOf: (top: ChartPoint[], bottom: ChartPoint[]) => string;
+  domainOf: (ordered: WeightEntry[]) => ChartDomain;
+  pointOf: (date: string, kg: number, domain: ChartDomain, range: ChartRange) => ChartPoint;
+  yTicksOf: (range: ChartRange) => YTick[];
+  xTicksOf: (
+    ordered: WeightEntry[],
+    domain: ChartDomain,
+    labelOf: (date: string) => string,
+  ) => XTick[];
 } => {
   const { daysBetween } = useWeightDates();
 
@@ -77,6 +89,52 @@ export const useWeightChart = (): {
     return [...asPairs(top), ...asPairs([...bottom].reverse())].join(' ');
   };
 
+  const domainOf = (ordered: WeightEntry[]): ChartDomain => {
+    const first = ordered[0];
+    const last = ordered.at(-1) ?? first;
+
+    return { minDate: first?.date ?? '', maxDate: last?.date ?? '' };
+  };
+
+  const pointOf = (
+    date: string,
+    kg: number,
+    domain: ChartDomain,
+    range: ChartRange,
+  ): ChartPoint => ({
+    x: scaleXOf(date, domain),
+    y: scaleYOf(kg, range),
+  });
+
+  const yTicksOf = (range: ChartRange): YTick[] => {
+    const { min, max } = range;
+
+    return [max, (min + max) / 2, min].map((kg): YTick => ({
+      y: scaleYOf(kg, range),
+      label: kg.toFixed(1),
+    }));
+  };
+
+  // Anchored outward at each end rather than centred on the point: a centred
+  // label at x=0 or x=width spills half its width past the frame, which is
+  // exactly what clipped the last date before this.
+  const xTicksOf = (
+    ordered: WeightEntry[],
+    domain: ChartDomain,
+    labelOf: (date: string) => string,
+  ): XTick[] => {
+    const first = ordered[0];
+    const last = ordered.at(-1);
+    if (first === undefined || last === undefined) return [];
+    if (first.date === last.date)
+      return [{ x: scaleXOf(first.date, domain), label: labelOf(first.date), anchor: 'middle' }];
+
+    return [
+      { x: scaleXOf(first.date, domain), label: labelOf(first.date), anchor: 'start' },
+      { x: scaleXOf(last.date, domain), label: labelOf(last.date), anchor: 'end' },
+    ];
+  };
+
   return {
     viewBox: { width: WIDTH, height: HEIGHT },
     scaleXOf,
@@ -85,5 +143,9 @@ export const useWeightChart = (): {
     pathOf,
     lengthOf,
     bandPolygonOf,
+    domainOf,
+    pointOf,
+    yTicksOf,
+    xTicksOf,
   };
 };

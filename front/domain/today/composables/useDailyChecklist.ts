@@ -1,25 +1,8 @@
-const REMINDER_IDS: readonly ReminderId[] = ['creatine', 'water', 'vitaminD'];
+import { GLASS_ML, MAX_GLASSES, REMINDER_ICON, REMINDER_IDS, TARGET_GLASSES } from '../constants';
+import { isGlassCount, isReminderId } from '../guards/checklist';
+import { streakEndingAt } from '../rules/streak';
 
 const { storedValue, isRecordOf, isArrayOf } = useStoredValue();
-
-const isReminderId = (value: unknown): value is ReminderId =>
-  REMINDER_IDS.some((id): boolean => id === value);
-const isGlassCount = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= MAX_GLASSES;
-
-const REMINDER_ICON: Record<ReminderId, string> = {
-  creatine: 'i-lucide-pill',
-  water: 'i-lucide-glass-water',
-  vitaminD: 'i-lucide-sun',
-};
-
-// A glass at 500 ml: seven of them (3.5 L) meets the daily target, eight
-// (4 L) is the top of the range — see nutrition_muscu. Kept here rather than
-// pulled from the profile: the target is the same for everybody, dietary
-// water is not scaled the way food is.
-const GLASS_ML = 500;
-const TARGET_GLASSES = 7;
-const MAX_GLASSES = 8;
 
 // Held for the life of the app, like useCookingLog's stores: several
 // components read and write the same day's checklist, and two independent
@@ -43,25 +26,6 @@ const hydrationStateRef = (): Ref<Record<string, number>> => {
     isRecordOf(isGlassCount),
   );
   return hydrationStore;
-};
-
-const isDayComplete = (records: Record<string, ReminderId[]>, dateKey: string): boolean =>
-  REMINDER_IDS.every((id): boolean => (records[dateKey] ?? []).includes(id));
-
-// Counts backward from today, or from yesterday when today is not finished
-// yet — an unfinished today must not erase a streak already earned — until a
-// day breaks the chain. Days are Paris 'YYYY-MM-DD' strings, so stepping back a
-// day never meets a daylight-saving hour.
-const streakEndingAt = (records: Record<string, ReminderId[]>, todayKey: string): number => {
-  let cursor = isDayComplete(records, todayKey) ? todayKey : shiftedBy(todayKey, -1);
-
-  let streak = 0;
-  while (isDayComplete(records, cursor)) {
-    streak += 1;
-    cursor = shiftedBy(cursor, -1);
-  }
-
-  return streak;
 };
 
 // The habits worth doing every single day (see the reminders in

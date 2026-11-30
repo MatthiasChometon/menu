@@ -1,43 +1,5 @@
 import { daysFrom } from '../../planner/rules/window';
-
-// When each slot's window opens. The recipe schedule the meals are written for
-// (see menu.mealTime in the menu translation): from a slot's own start until
-// the next one begins is when it counts as "now".
-const SLOT_START_MINUTES: Record<MealSlot, number> = {
-  breakfast: 7 * 60,
-  postWorkout: 10 * 60 + 30,
-  lunch: 12 * 60 + 30,
-  snack: 16 * 60 + 30,
-  dinner: 20 * 60 + 30,
-};
-
-// The last slot whose window has already opened: with the day's meals kept in
-// their natural order, that slot is the one running right now.
-const lastStartedIndex = (meals: Meal[], minutes: number): number | undefined => {
-  let result: number | undefined;
-  meals.forEach((meal, index): void => {
-    if (SLOT_START_MINUTES[meal.slot] <= minutes) result = index;
-  });
-
-  return result;
-};
-
-// The slot to put in the spotlight, and whether it is actually under way —
-// pulled out of the composable below so the time arithmetic can be tested
-// directly, the way usePlannerWeek tests startOf/weeksFrom.
-export const featuredSlotOf = (
-  meals: Meal[],
-  now: Date,
-): { index: number; isCurrent: boolean } | undefined => {
-  if (meals.length === 0) return undefined;
-
-  const minutes = parisMinutesOf(now);
-  const started = lastStartedIndex(meals, minutes);
-
-  return started === undefined
-    ? { index: 0, isCurrent: false }
-    : { index: started, isCurrent: true };
-};
+import { featuredSlotOf, type FeaturedSlot } from '../rules/featured-slot';
 
 // What to eat right now, and what comes after — the daily screen's reason to
 // exist. A menu says what a whole week holds; this narrows it down to the one
@@ -102,7 +64,7 @@ export const useToday = (): {
 
   // Before the first slot of the day, nothing has started yet: the first meal
   // is what is coming up, so it takes the spotlight rather than showing nothing.
-  const featured = computed((): { index: number; isCurrent: boolean } | undefined =>
+  const featured = computed((): FeaturedSlot | undefined =>
     now.value === undefined ? undefined : featuredSlotOf(todayMeals.value, now.value),
   );
 

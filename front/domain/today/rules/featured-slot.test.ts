@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { featuredSlotOf } from './useToday';
+import { featuredSlotOf } from './featured-slot';
 
 const buildMeal = (slot: MealSlot): Meal => ({
   slot,

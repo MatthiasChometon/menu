@@ -2,9 +2,9 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 // A weigh-in is a calendar day in Paris, kept as a plain 'YYYY-MM-DD' string and
 // compared on UTC midnights: no device zone and no daylight-saving hour (a week
-// is 167 hours long on a local clock twice a year) can move it. The Paris day
-// and the shift come from the planner, which already owns that arithmetic.
-const utcMidnightOf = (date: string): number => Date.parse(`${date}T00:00:00Z`);
+// is 167 hours long on a local clock twice a year) can move it. The Paris day,
+// the shift and the UTC midnight come from the calendar, which already owns that
+// arithmetic.
 
 // Shared by the log (bounding a date to "today"), the trend and the coach
 // (both read a rate in kg per week) and the chart (positioning a date on the
