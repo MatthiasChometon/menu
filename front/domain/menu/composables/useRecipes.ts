@@ -1,4 +1,5 @@
-import type { LocalizedSteps, Recipe } from '../types/menu.type';
+import type { LocalizedSteps } from '../types/localized.type';
+import type { Recipe } from '../types/recipe.type';
 
 // Filled by plugins/loadCatalog.ts, from its own chunk, before the app mounts:
 // the entry script does not carry the JSON. Reactive so a signed-in reader's

@@ -1,5 +1,6 @@
 import type { WeekAdherence } from '../../menu/types/adherence.type';
-import type { Menu, Recipe } from '../../menu/types/menu.type';
+import type { Recipe } from '../../menu/types/recipe.type';
+import type { Menu } from '../../menu/types/week.type';
 import type { WeightEntry } from '../../weight/types/weight.type';
 
 export type MonthlyRecap = {

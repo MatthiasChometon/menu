@@ -1,5 +1,7 @@
 import { Goal } from '#gql/default';
-import type { DayKey, Macros, MealSlot, WeekName, WeekStatus } from '../types/menu.type';
+import type { Macros } from '../types/macros.type';
+import type { DayKey, MealSlot } from '../types/meal.type';
+import type { WeekName, WeekStatus } from '../types/week.type';
 
 type MenuLabels = {
   dayLabel: (key: DayKey) => string;

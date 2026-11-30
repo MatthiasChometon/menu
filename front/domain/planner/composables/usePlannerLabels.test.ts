@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import type { DishFilter } from './usePlannerLabels';
-import type { RecipeSlot } from '~~/domain/menu/types/menu.type';
+import type { RecipeSlot } from '~~/domain/menu/types/recipe.type';
 
 const groups: RecipeSlot[] = ['main', 'breakfast', 'postWorkout', 'snack'];
 const filters: DishFilter[] = ['all', 'fish', 'meat', 'veggie', 'quick'];

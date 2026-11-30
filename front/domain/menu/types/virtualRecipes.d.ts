@@ -4,6 +4,9 @@ declare module 'virtual:recipe-catalog' {
 }
 
 declare module 'virtual:recipe-steps' {
-  const loaders: Record<string, () => Promise<{ default: import('./menu.type').LocalizedSteps }>>;
+  const loaders: Record<
+    string,
+    () => Promise<{ default: import('./localized.type').LocalizedSteps }>
+  >;
   export default loaders;
 }

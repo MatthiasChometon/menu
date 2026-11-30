@@ -88,6 +88,7 @@ Status per lot: `impl` implementer PR open · `review` LGTM · `ci` green · `ok
 - [ ] F4 — front canvas cards and sharing split (PR on `refactor/socle-split-f4`, not merged)
 - [ ] F5 — front library, recipe and shopping split (PR on `refactor/socle-split-f5`, not merged)
 - [ ] F6 — front order setup, batch, profile, weight and today split (PR on `refactor/socle-split-f6`, not merged)
+- [ ] F7 — types, api interceptors, dynamic layers, scripts, warm images, admin lists and legal document split (PR on `refactor/socle-split-f7`, not merged)
 - [ ] Final PR `refactor/socle` → `main` opened, left for the maintainer
 
 ## Performance lot (M15) — load tests and time budgets that fail
@@ -855,3 +856,11 @@ simulated LCP, so the -150 KB gz target is out of reach without dropping Nuxt UI
 - Tests: one per extracted rule and guard (`setup-step`, `latest-carrefour-report`, `batch-progress`, `chronological`, `weight-delta`, `streak`, `featured-slot`, `checklist` guards) and per composable (`useOrderSetup`, `useBatchProgress`, `useProfileForm`, `useHouseholdEditor`, `useWeightChartView`, `useWeightList`, the new `useWeightChart` helpers).
 - Checked: `nuxt typecheck` (only the known `useApi` and `pruneCss` errors), eslint and prettier on the touched files; the rule and composable tests run locally. The icon-rendering component tests fail in this worktree with `setCustomIconsLoader is not defined`, so they are left to CI.
 - Deferred: `useProfileChoices`, `useWeightLog`, `Panel.vue` and the other weight and profile files not named in the lot.
+
+### 2026-11-30 - Split F7, types, scripts, interceptors, dynamic layers, admin lists and legal document
+
+- Done (behaviour, DOM, texts, classes and order unchanged): `domain/menu/types/menu.type.ts` split into `week`, `localized`, `macros`, `micros`, `food`, `recipe` and `meal` `.type.ts` files (consumer imports rewritten); `apiInterceptors.ts` reduced to `createApiInterceptors` (types, constants and `rules/call-failure.ts` beside it); `buildDynamicLayers.ts` is the assembler only (`discoverLayers`, `discoverLayerStyles`, `discoverBrandTokens`, `discoverLayerTranslations`, `buildComponentDir`, `constants`, `dynamicLayers.type`); scripts `check.ts` (`labels`, `report/*`), `brand/og.ts` (`og.constants`, `ogFamily`, `drawCard`), `generate.ts` (`comfy-client`, `generateOne`, `selectTargets`, types, constants), `order.ts` and `pantry.ts` (`weekOrderLines`, `printOrderList`, `orderCommands`, `pantryRows`, `printPantry`; `PantryFile` now defined once, the duplicated aisle labels imported); `warmImages.client.ts` keeps its default export while its constants and helpers moved to `constants/warm-images.ts` and `rules/warm-images.ts` (a top-level plugin file would be registered as a plugin); the two admin pages share `BugReportAdminList` (frame and states) and `useReportDate`; legal `Document.vue` script moved to `useLegalDocument.ts` and `rules/legal-sections.ts`.
+- Perf: no load order, dynamic import or timing touched in `warmImages`; the new files are reached from the same importers as before. Entry-chunk size: not measurable in this worktree (the local build stops on the known `useApi` and `pruneCss` type errors), so the figure comes from CI.
+- Tests: `legal-sections` rule test added; existing tests of the touched folders pass locally, component tests are left to CI (`setCustomIconsLoader is not defined`).
+- Checked: `nuxt typecheck` (only the known `useApi` and `pruneCss` errors), eslint and prettier on the touched files.
+- Deferred: `useLegalDocument` and `useReportDate` have no dedicated test (covered by `Document.test.ts` and the page tests); the status buttons of the two admin pages stay duplicated in each item.

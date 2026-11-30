@@ -1,4 +1,5 @@
-import type { Day, DayKey, MealSlot, Menu, MenuCatalog, RawMenu, ShoppingLine } from './menu.type';
+import type { Day, DayKey, MealSlot } from './meal.type';
+import type { Menu, MenuCatalog, RawMenu, ShoppingLine } from './week.type';
 
 export type DaysSummary = Pick<Menu, 'recipes' | 'shoppingList' | 'freshSeasonings' | 'totalPrice'>;
 

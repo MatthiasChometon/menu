@@ -1,5 +1,7 @@
 import type { CustomRecipe } from '../../customCatalog/types/customCatalog.type';
-import type { FoodQuantity, Macros, RecipeSlot } from '../../menu/types/menu.type';
+import type { FoodQuantity } from '../../menu/types/food.type';
+import type { Macros } from '../../menu/types/macros.type';
+import type { RecipeSlot } from '../../menu/types/recipe.type';
 import { RECIPE_FORM_DEFAULTS } from '../constants/recipe-form';
 import {
   isIngredientsValid,

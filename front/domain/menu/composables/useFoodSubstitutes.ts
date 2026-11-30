@@ -1,4 +1,4 @@
-import type { Food } from '../types/menu.type';
+import type { Food } from '../types/food.type';
 
 const HOW_MANY = 3;
 

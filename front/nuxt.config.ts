@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
-import { buildDynamicLayers, discoverBrandTokens } from './infrastructure/ddd/buildDynamicLayers';
+import { buildDynamicLayers } from './infrastructure/ddd/buildDynamicLayers';
+import { discoverBrandTokens } from './infrastructure/ddd/discoverBrandTokens';
 import { imageDataAtBuild } from './infrastructure/images/imageDataAtBuild';
 import { imageDataPlugin } from './infrastructure/images/imageDataPlugin';
 import { recipeSplitPlugin } from './infrastructure/performance/recipeSplitPlugin';

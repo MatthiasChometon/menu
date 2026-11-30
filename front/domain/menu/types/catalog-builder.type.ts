@@ -1,4 +1,5 @@
-import type { Aisle, Food, Recipe, Seasoning } from './menu.type';
+import type { Aisle, Food } from './food.type';
+import type { Recipe, Seasoning } from './recipe.type';
 import type { RawFood, RawRecipe, RawSeasoning } from './raw-catalog.type';
 
 export type CatalogBuilder = {

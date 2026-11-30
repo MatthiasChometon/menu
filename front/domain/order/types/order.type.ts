@@ -1,4 +1,4 @@
-import type { Food } from '../../menu/types/menu.type';
+import type { Food } from '../../menu/types/food.type';
 
 export type OrderLine = {
   food: Food;

@@ -1,4 +1,4 @@
-import type { RecipeSlot } from '../../menu/types/menu.type';
+import type { RecipeSlot } from '../../menu/types/recipe.type';
 import type { DishKind } from '../types/dish.type';
 
 export type DishFilter = 'all' | DishKind | 'quick';

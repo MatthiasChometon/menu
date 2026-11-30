@@ -1,5 +1,8 @@
 import { MICRO_KEYS } from '../../menu/constants/micros';
-import type { Day, Food, FoodQuantity, Menu, MicroKey } from '../../menu/types/menu.type';
+import type { Food, FoodQuantity } from '../../menu/types/food.type';
+import type { Day } from '../../menu/types/meal.type';
+import type { MicroKey } from '../../menu/types/micros.type';
+import type { Menu } from '../../menu/types/week.type';
 
 export type MicroGap = {
   key: MicroKey;

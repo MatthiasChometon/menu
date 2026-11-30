@@ -1,4 +1,5 @@
-import type { DayKey, MealSlot, Menu, MenuCatalog, RawMenu } from '../types/menu.type';
+import type { DayKey, MealSlot } from '../types/meal.type';
+import type { Menu, MenuCatalog, RawMenu } from '../types/week.type';
 
 const menuModules = import.meta.glob<{ default: RawMenu }>('../content/menus/*.json', {
   eager: true,

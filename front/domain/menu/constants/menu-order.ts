@@ -1,4 +1,4 @@
-import type { DayKey, MealSlot } from '../types/menu.type';
+import type { DayKey, MealSlot } from '../types/meal.type';
 
 export const DAY_ORDER: readonly DayKey[] = [
   'monday',

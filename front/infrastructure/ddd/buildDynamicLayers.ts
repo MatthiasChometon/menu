@@ -1,23 +1,12 @@
 import { globSync } from 'node:fs';
-import { dirname, join, relative, resolve, sep } from 'node:path';
+import { buildComponentDir } from './buildComponentDir';
+import { LAYER_CONFIG_GLOBS } from './constants';
+import { discoverLayerStyles } from './discoverLayerStyles';
+import { discoverLayers } from './discoverLayers';
+import { discoverLayerTranslations } from './discoverLayerTranslations';
+import type { DynamicLayers } from './dynamicLayers.type';
 
-type ComponentDir = {
-  path: string;
-  prefix: string;
-  pathPrefix: boolean;
-  extensions: string[];
-};
-
-export type DynamicLayers = {
-  layerList: string[];
-  layerConfigTsGlobList: string[];
-  cssList: string[];
-  typesDirList: string[];
-  componentsList: ComponentDir[];
-  translationFileList: (locale: string) => string[];
-};
-
-const LAYER_CONFIG_GLOBS = ['domain/**/nuxt.config.ts', 'infrastructure/**/nuxt.config.ts'];
+const prependParentDir = (glob: string): string => `../${glob}`;
 
 // Every vertical slice (domain/* and infrastructure/*) is a real Nuxt layer,
 // discovered by its own nuxt.config.ts. This derives the root config's layer
@@ -33,54 +22,3 @@ export const buildDynamicLayers = (): DynamicLayers => {
     translationFileList: discoverLayerTranslations,
   };
 };
-
-const discoverLayers = (): string[] => globSync(LAYER_CONFIG_GLOBS).map(dirname);
-
-const prependParentDir = (glob: string): string => `../${glob}`;
-
-// Entry stylesheets: infrastructure's, which holds the `@import 'tailwindcss'`. A domain
-// `@theme` block only works inside that root file, so the brand tokens are imported by it
-// through the `#brand-tokens` alias (see `discoverBrandTokens`), not listed here.
-const discoverLayerStyles = (): string[] =>
-  globSync('infrastructure/**/style/*.css').map(buildRootAlias);
-
-// The one domain stylesheet the Tailwind root imports: `domain/<slice>/style/tokens.css`.
-// Zero or several matches would silently pick the wrong brand, so both throw.
-export const pickBrandTokens = (files: string[]): string => {
-  const [tokens, ...others] = files;
-  if (!tokens) throw new Error('No domain/**/style/tokens.css found: brand tokens are missing.');
-  if (others.length > 0) {
-    throw new Error(
-      `Expected one domain/**/style/tokens.css, found ${files.length}: ${files.join(', ')}`,
-    );
-  }
-  return resolve(tokens);
-};
-
-export const discoverBrandTokens = (): string =>
-  pickBrandTokens(globSync('domain/**/style/tokens.css'));
-
-const buildRootAlias = (file: string): string => `~~/${file.replaceAll(sep, '/')}`;
-
-const discoverLayerTranslations = (locale: string): string[] =>
-  globSync([
-    `domain/**/translation/${locale}.json`,
-    `infrastructure/**/translation/${locale}.json`,
-  ]).map((file) => resolve(file));
-
-const buildComponentDir = (layerPath: string): ComponentDir => ({
-  path: join(layerPath, 'components'),
-  prefix: deriveLayerPrefix(layerPath),
-  pathPrefix: false,
-  extensions: ['.vue'],
-});
-
-// A layer's auto-import prefix is its path in PascalCase, minus the structural
-// segments: infrastructure/ui -> Ui, domain/menu -> Menu.
-const deriveLayerPrefix = (layerPath: string): string =>
-  relative('.', layerPath).split(sep).filter(isNameSegment).map(capitalise).join('');
-
-const isNameSegment = (segment: string): boolean =>
-  !['domain', 'infrastructure', 'layers'].includes(segment);
-
-const capitalise = (segment: string): string => segment.charAt(0).toUpperCase() + segment.slice(1);

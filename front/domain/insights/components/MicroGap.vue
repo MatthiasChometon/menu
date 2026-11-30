@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { MicroGap } from '../composables/useMicroGap';
-import type { Menu, MicroKey } from '../../menu/types/menu.type';
+import type { MicroKey } from '../../menu/types/micros.type';
+import type { Menu } from '../../menu/types/week.type';
 
 const { menu } = defineProps<{ menu: Menu | undefined }>();
 

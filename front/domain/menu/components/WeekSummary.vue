@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { FlexedDay } from '../types/flex.type';
-import type { Macros, Menu } from '../types/menu.type';
+import type { Macros } from '../types/macros.type';
+import type { Menu } from '../types/week.type';
 
 const { menu, days } = defineProps<{ menu: Menu; days: FlexedDay[] }>();
 

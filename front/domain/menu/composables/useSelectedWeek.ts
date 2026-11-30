@@ -1,5 +1,5 @@
 import { weeksFrom } from '../../planner/rules/window';
-import type { Menu, WeekStatus } from '../types/menu.type';
+import type { Menu, WeekStatus } from '../types/week.type';
 
 // The week every screen is looking at, and which menu fills it. Held in shared
 // state so picking a week on one screen carries to the shopping list, the

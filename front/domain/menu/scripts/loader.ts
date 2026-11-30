@@ -2,7 +2,7 @@ import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { useCatalogBuilder } from '../composables/useCatalogBuilder';
 import { useMenuBuilder } from '../composables/useMenuBuilder';
-import type { Menu, MenuCatalog } from '../types/menu.type';
+import type { Menu, MenuCatalog } from '../types/week.type';
 import { CONTENT } from '../../../infrastructure/asset/scripts/paths';
 import { readContent, readJsonAt } from '../../../infrastructure/asset/scripts/content';
 
