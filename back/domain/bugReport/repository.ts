@@ -1,16 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, count, desc, eq, gte } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../infrastructure/database/token';
+import { insertedRow } from '../../infrastructure/database/rows';
 import { user } from '../user/schema';
 import type { BugSeverity, BugStatus } from './enum';
 import { bugReport } from './schema';
-import type { BugReportRecord, ReportContext } from './type';
-
-/** A report plus the address to answer it at. Null once that account is gone. */
-export type ReportWithReporter = BugReportRecord & {
-  reporterEmail: string | null;
-  reporterBlocked: boolean;
-};
+import type { BugReportRecord, ReportContext, ReportWithReporter } from './type';
 
 @Injectable()
 export class BugReportRepository {
@@ -22,12 +17,12 @@ export class BugReportRepository {
     message: string,
     context: ReportContext,
   ): Promise<BugReportRecord> {
-    const [record] = await this.database
+    const records = await this.database
       .insert(bugReport)
       .values({ userId, severity, message, context })
       .returning();
 
-    return record;
+    return insertedRow(records);
   }
 
   // Newest first: a list of problems is read from the top, and the one that

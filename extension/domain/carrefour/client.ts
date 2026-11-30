@@ -1,3 +1,5 @@
+import { jitteredInterval } from '../../../front/infrastructure/api/utils/backoff';
+import { fetchWithRetry } from '../../infrastructure/retry/retry';
 import type { Cart, CartLine, DeliverySlot, SearchHit, Session, ShopClient } from './type';
 
 type RawCart = {
@@ -34,6 +36,19 @@ type RawCell = {
 type RawSlots = { timeslots?: { availableDay?: boolean; cells?: RawCell[] }[] };
 
 const JSON_HEADERS = { accept: 'application/json' };
+
+// The header hydrates after load, so the session is read until a positive
+// signal shows, for a few seconds at most.
+const SESSION_READ_ATTEMPTS = 10;
+const SESSION_READ_INTERVAL_MS = 500;
+
+// An answer that is not a success is not the thing asked for: an error page
+// read as a basket looks like an empty one, and the run would carry on.
+const expectOk = (response: Response, what: string): Response => {
+  if (!response.ok) throw new Error(`The shop refused ${what}: ${response.status}`);
+
+  return response;
+};
 
 // Runs inside a carrefour.fr page. That is not a detail: from the extension's
 // own origin the session cookies are third-party and never sent, so the same
@@ -72,7 +87,10 @@ export const createCarrefourClient = (): ShopClient => {
   // Without this header the site answers with its own HTML and a status that
   // looks like success. Reading that as JSON fails in a way that says nothing.
   const read = async <T>(path: string): Promise<T> => {
-    const response = await fetch(path, { headers: JSON_HEADERS });
+    const response = expectOk(
+      await fetchWithRetry(path, { headers: JSON_HEADERS }),
+      `reading ${path}`,
+    );
 
     return (await response.json()) as T;
   };
@@ -131,14 +149,13 @@ export const createCarrefourClient = (): ShopClient => {
   // instant it shows; only if none appears within a few seconds is the page read
   // as signed out.
   const session = async (): Promise<Session> => {
-    const attempts = 10;
-    for (let attempt = 0; attempt < attempts; attempt += 1) {
+    for (let attempt = 0; attempt < SESSION_READ_ATTEMPTS; attempt += 1) {
       const verdict = readSession();
-      if (verdict.signedIn || attempt === attempts - 1) {
+      if (verdict.signedIn || attempt === SESSION_READ_ATTEMPTS - 1) {
         return verdict;
       }
       await new Promise((resolve): void => {
-        setTimeout(resolve, 500);
+        setTimeout(resolve, jitteredInterval(SESSION_READ_INTERVAL_MS));
       });
     }
 
@@ -148,27 +165,45 @@ export const createCarrefourClient = (): ShopClient => {
   const cart = async (): Promise<Cart> => toCart(await read<RawCart>('/api/cart'));
 
   const empty = async (): Promise<void> => {
-    await fetch('/api/cart', {
-      method: 'DELETE',
-      headers: { ...JSON_HEADERS, 'content-type': 'application/json' },
-      body: JSON.stringify({ subBasketType, serviceId }),
-    });
+    // Emptying twice leaves the same empty basket, so it can be asked again.
+    expectOk(
+      await fetchWithRetry('/api/cart', {
+        method: 'DELETE',
+        headers: { ...JSON_HEADERS, 'content-type': 'application/json' },
+        body: JSON.stringify({ subBasketType, serviceId }),
+      }),
+      'emptying the cart',
+    );
   };
 
+  // One attempt only: `maxAttempts: 1` keeps the helper's deadline, so a stalled
+  // shop cannot hold the run, without a retry. The shop is a third party: no
+  // idempotency key can be sent for it to check, and the engine itself records
+  // that it cannot tell whether `counter` is an amount or an increment (see
+  // `settle`: it reads the cart back and corrects). If it is an increment, a
+  // retry after a lost answer adds the quantity twice. A failure ends the run as
+  // FAILED, and a new run empties the basket first, so nothing is left behind.
   const put = async (items: { ean: string; counter: number }[]): Promise<Cart> => {
-    const response = await fetch('/api/cart', {
-      method: 'PATCH',
-      headers: { ...JSON_HEADERS, 'content-type': 'application/json' },
-      body: JSON.stringify({
-        trackingRequest: { pageType: 'search', pageId: 'search' },
-        items: items.map((item) => ({
-          basketServiceId: serviceId,
-          counter: item.counter,
-          ean: item.ean,
-          subBasketType,
-        })),
-      }),
-    });
+    const response = expectOk(
+      await fetchWithRetry(
+        '/api/cart',
+        {
+          method: 'PATCH',
+          headers: { ...JSON_HEADERS, 'content-type': 'application/json' },
+          body: JSON.stringify({
+            trackingRequest: { pageType: 'search', pageId: 'search' },
+            items: items.map((item) => ({
+              basketServiceId: serviceId,
+              counter: item.counter,
+              ean: item.ean,
+              subBasketType,
+            })),
+          }),
+        },
+        { maxAttempts: 1 },
+      ),
+      'the quantities',
+    );
 
     return toCart((await response.json()) as RawCart);
   };
@@ -176,7 +211,10 @@ export const createCarrefourClient = (): ShopClient => {
   // The results are rendered by the server, so the page itself is the answer.
   // There is no search endpoint to call.
   const search = async (terms: string): Promise<SearchHit[]> => {
-    const response = await fetch(`/s?q=${encodeURIComponent(terms)}`);
+    const response = expectOk(
+      await fetchWithRetry(`/s?q=${encodeURIComponent(terms)}`),
+      'the search',
+    );
     const document = new DOMParser().parseFromString(await response.text(), 'text/html');
 
     return [...document.querySelectorAll('article[data-testId]')]
@@ -220,12 +258,21 @@ export const createCarrefourClient = (): ShopClient => {
 
   // Holding a slot lasts about twenty minutes, so it is taken once the basket
   // is filled and never before.
+  // One attempt only. The shop may restart the slot hold, or answer "already
+  // yours", when the same slot is set a second time, and nothing here proves
+  // otherwise; the caller reports the failure and the run can be started again.
+  // A refusal is a failure: reporting SLOT_BOOKED after a 4xx would be a lie.
   const bookSlot = async (ref: string): Promise<void> => {
-    await fetch('/api/cart/slot', {
-      method: 'PUT',
-      headers: { ...JSON_HEADERS, 'content-type': 'application/json' },
-      body: JSON.stringify({ slotRef: ref, origin: 'timeslots', facilityServiceId: serviceId }),
-    });
+    const response = await fetchWithRetry(
+      '/api/cart/slot',
+      {
+        method: 'PUT',
+        headers: { ...JSON_HEADERS, 'content-type': 'application/json' },
+        body: JSON.stringify({ slotRef: ref, origin: 'timeslots', facilityServiceId: serviceId }),
+      },
+      { maxAttempts: 1 },
+    );
+    if (!response.ok) throw new Error(`The shop refused the slot: ${response.status}`);
   };
 
   return { session, cart, empty, put, search, slots, bookSlot };

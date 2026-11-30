@@ -1,9 +1,11 @@
-import { Controller, Param, Post, Req, UseGuards, BadRequestException } from '@nestjs/common';
+import { BadRequestException, Controller, Param, Post, Req, UseGuards } from '@nestjs/common';
 // Decorated signatures need type-only imports under isolatedModules +
 // emitDecoratorMetadata, otherwise TS1272.
 import type { FastifyRequest } from 'fastify';
 import { AdminGuard } from '../auth/admin/guard';
 import { AuthGuard } from '../auth/currentUser/guard';
+import { SkipTimeout } from '../../infrastructure/http/skip-timeout.decorator';
+import { ImageParams } from './params';
 import { ImageLibraryService } from './service';
 
 // REST rather than GraphQL: a photograph arrives as multipart, which GraphQL
@@ -12,19 +14,18 @@ import { ImageLibraryService } from './service';
 // AuthGuard first — it is what puts the user on the request for AdminGuard to
 // read. Reversed, the second would find nobody and refuse everyone.
 @Controller('images')
+// The global 30 s answer would not stop the conversion: the caller would resend
+// a photograph the first attempt still commits. The 8 MB limit bounds the work.
+@SkipTimeout()
 @UseGuards(AuthGuard, AdminGuard)
 export class ImageLibraryController {
   constructor(private readonly images: ImageLibraryService) {}
 
   @Post(':kind/:id')
   async upload(
-    @Param('kind') kind: string,
-    @Param('id') id: string,
+    @Param() { kind, id }: ImageParams,
     @Req() request: FastifyRequest,
   ): Promise<{ kind: string; id: string; file: string }> {
-    this.images.assertKind(kind);
-    this.images.assertId(id);
-
     const upload = await request.file();
     if (upload === undefined) {
       throw new BadRequestException('Send the photograph as a file field.');

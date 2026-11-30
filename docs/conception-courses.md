@@ -39,7 +39,7 @@ de contourner la dernière relecture.
 | Seuil d'alerte | 120 € par défaut, configurable | Blocage dur : le total est de toute façon relu avant paiement |
 | Blocage ou captcha | Arrêt, capture d'écran, notification | Contournement : jamais |
 | Notifications | Push PWA, e-mail, suivi en direct | — |
-| Navigateurs | Chrome et Firefox | Chrome seul : quelqu'un d'autre que Matthias installera l'extension |
+| Navigateurs | Chrome et Firefox | Chrome seul : quelqu'un d'autre que le mainteneur installera l'extension |
 | Diffusion de l'extension | **À trancher** au moment de la faire installer par un tiers | — |
 
 **Conséquence assumée de l'extension** : rien ne s'exécute quand aucun navigateur n'est
@@ -134,7 +134,7 @@ rapport doit rester lisible face à ce qui a été demandé, pas face à un menu
 ## 5. Déroulé d'un job
 
 1. **Cible** — le back calcule les lignes attendues (menu de la semaine, déduction du
-   placard, conversion en articles). Même logique que `front/domain/order/utils/order.ts`.
+   placard, conversion en articles). Même logique que `front/domain/order/composables/orderLines.ts`.
 2. **Prise en charge** — l'extension d'un poste appairé prend le job en attente.
 3. **Session** — elle vérifie que l'utilisateur est connecté sur Carrefour et en livraison
    à domicile. Sinon : job `blocked`, notification, aucune tentative de connexion.

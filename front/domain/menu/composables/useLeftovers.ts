@@ -1,55 +1,6 @@
-type LeftoverDecision = 'used' | 'declined';
-
-type MealPointer = { day: DayKey; slot: MealSlot };
-
-// One side reused for a leftover kept for a chosen slot: where it came from,
-// and where it is now standing in for the planned dish.
-type LeftoverAssignment = { origin: MealPointer; target: MealPointer };
-
-const mealKey = (day: DayKey, slot: MealSlot): string => `${day}:${slot}`;
-
-const samePointer = (left: MealPointer, right: MealPointer): boolean =>
-  left.day === right.day && left.slot === right.slot;
-
-// Three stores per week. The origin (where the leftovers came from), the
-// decision about the next day's version of the same slot (use them there, or
-// stick to the plan), and the explicit assignments (this exact slot, chosen on
-// purpose, however far out) are kept apart: declaring a leftover does not
-// itself decide what happens with it, and picking a slot on purpose is a
-// different act from nudging the very next day.
-const originStores = new Map<string, Ref<string[]>>();
-const decisionStores = new Map<string, Ref<Record<string, LeftoverDecision>>>();
-const assignmentStores = new Map<string, Ref<LeftoverAssignment[]>>();
-
-const originsFor = (weekOf: string): Ref<string[]> => {
-  const existing = originStores.get(weekOf);
-  if (existing !== undefined) return existing;
-
-  const created = useLocalStorage<string[]>(`leftoverOrigins:${weekOf}`, []);
-  originStores.set(weekOf, created);
-  return created;
-};
-
-const decisionsFor = (weekOf: string): Ref<Record<string, LeftoverDecision>> => {
-  const existing = decisionStores.get(weekOf);
-  if (existing !== undefined) return existing;
-
-  const created = useLocalStorage<Record<string, LeftoverDecision>>(
-    `leftoverDecisions:${weekOf}`,
-    {},
-  );
-  decisionStores.set(weekOf, created);
-  return created;
-};
-
-const assignmentsFor = (weekOf: string): Ref<LeftoverAssignment[]> => {
-  const existing = assignmentStores.get(weekOf);
-  if (existing !== undefined) return existing;
-
-  const created = useLocalStorage<LeftoverAssignment[]>(`leftoverAssignments:${weekOf}`, []);
-  assignmentStores.set(weekOf, created);
-  return created;
-};
+import { assignmentsFor, decisionsFor, originsFor } from '../stores/leftovers.stores';
+import { mealKey } from '../rules/meal-key';
+import { samePointer } from '../rules/same-pointer';
 
 // A pot in the fridge outlives the meal it was cooked for: marking one here
 // says tomorrow's version of that slot can be it again, instead of a fresh

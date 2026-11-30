@@ -1,6 +1,6 @@
 import { Body, Controller, HttpCode, Post, Res } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import { AUTH_ATTEMPTS, AUTH_WINDOW_MS } from '../../../infrastructure/http/throttler.module';
+import { AUTH_ATTEMPTS, AUTH_WINDOW_MS } from '../../../infrastructure/http/constants';
 // Decorated signatures need type-only imports under isolatedModules +
 // emitDecoratorMetadata, otherwise TS1272.
 import type { FastifyReply } from 'fastify';
@@ -26,8 +26,8 @@ export class PasswordResetController {
   // unknown address would make this the cheapest way to enumerate accounts.
   @Post('forgot-password')
   @HttpCode(204)
-  async forgot(@Body() { email }: ForgotPasswordInput): Promise<void> {
-    await this.reset.request(email);
+  forgot(@Body() { email }: ForgotPasswordInput): void {
+    this.reset.request(email);
   }
 
   // Signed in on the spot: they have just proved they own the address, which is

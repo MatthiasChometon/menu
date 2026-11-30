@@ -8,10 +8,13 @@
 // them to dismiss it every single time.
 const PROFILE_PATH = '/profil';
 
-export const landingUrl = (frontUrl: string, isFirstSignIn: boolean): string => {
-  // A configured address is as likely to end in a slash as not, and the double
-  // slash it would otherwise make is not the same URL.
-  const front = frontUrl.replace(/\/+$/, '');
+// The front address arrives without a trailing slash (see front-url.ts).
+//
+// A returning reader sent to sign in from a page (their session ended, or they
+// followed a link to a page that needs an account) goes back to that page.
+// `redirect` has already been checked to be a path of the front.
+export const landingUrl = (front: string, isFirstSignIn: boolean, redirect?: string): string => {
+  if (isFirstSignIn) return `${front}${PROFILE_PATH}`;
 
-  return isFirstSignIn ? `${front}${PROFILE_PATH}` : front;
+  return redirect === undefined ? front : `${front}${redirect}`;
 };

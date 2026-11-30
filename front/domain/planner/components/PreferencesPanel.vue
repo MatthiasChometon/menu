@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { DEFAULT_VARIETY_WINDOW_WEEKS } from '../composables/usePlannerHistory';
+import {
+  AVOIDABLE_KINDS,
+  DEFAULT_VARIETY_WINDOW_WEEKS,
+  PREP_PRESETS,
+  REPEAT_PRESETS,
+  WINDOW_PRESETS,
+} from '../constants';
 
 const open = defineModel<boolean>({ required: true });
 
@@ -7,6 +13,7 @@ const { preferences, toggleExcluded, setMaxPrepMinutes, setMaxRepeatsPerWeek, se
   usePlannerPreferences();
 const { varietyWindowWeeksSetting, setVarietyWindowWeeks } = usePlannerHistory();
 const { t } = useNuxtApp().$i18n;
+const { filterLabel } = usePlannerLabels();
 
 // A free amount, not a preset: unlike prep time or repeats, a budget is a
 // number the reader already has in mind, not one they are picking from a
@@ -27,17 +34,7 @@ const commitBudget = (): void => {
   setWeeklyBudget(typed === '' ? undefined : Number(typed));
 };
 
-// Only the savoury dishes come in fish, meat and vegetable — the same three
-// kinds the picker itself filters by.
-const KINDS: DishKind[] = ['fish', 'meat', 'veggie'];
-
 const isExcluded = (kind: DishKind): boolean => preferences.value.excludedKinds.includes(kind);
-
-// A short, sensible spread rather than a free number field: a limit nobody
-// asked for is easier to reach for as a chip than to type out.
-const PREP_PRESETS = [15, 20, 30, 45];
-const REPEAT_PRESETS = [2, 3, 4];
-const WINDOW_PRESETS = [2, 3, 4, 6];
 
 type Option = { label: string; value: number | undefined };
 
@@ -78,7 +75,7 @@ const windowItems = computed((): Option[] => [
           <legend class="mb-2 text-sm font-medium">{{ $t('planner.preferences.avoid') }}</legend>
           <div class="flex flex-wrap gap-2">
             <UButton
-              v-for="kind in KINDS"
+              v-for="kind in AVOIDABLE_KINDS"
               :key="kind"
               type="button"
               size="sm"
@@ -87,7 +84,7 @@ const windowItems = computed((): Option[] => [
               :aria-pressed="isExcluded(kind)"
               @click="toggleExcluded(kind)"
             >
-              {{ $t(`planner.filter.${kind}`) }}
+              {{ filterLabel(kind) }}
             </UButton>
           </div>
         </fieldset>

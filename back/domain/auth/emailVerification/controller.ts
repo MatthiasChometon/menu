@@ -1,6 +1,6 @@
 import { Body, Controller, HttpCode, Post, Res } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import { AUTH_WINDOW_MS, AUTH_ATTEMPTS } from '../../../infrastructure/http/throttler.module';
+import { AUTH_WINDOW_MS, AUTH_ATTEMPTS } from '../../../infrastructure/http/constants';
 // Decorated signatures need type-only imports under isolatedModules +
 // emitDecoratorMetadata, otherwise TS1272.
 import type { FastifyReply } from 'fastify';
@@ -41,7 +41,7 @@ export class EmailVerificationController {
   // unknown address would make this the cheapest way to enumerate accounts.
   @Post('resend-verification')
   @HttpCode(204)
-  async resend(@Body() { email }: ResendVerificationInput): Promise<void> {
-    await this.verification.resend(email);
+  resend(@Body() { email }: ResendVerificationInput): void {
+    this.verification.resend(email);
   }
 }

@@ -1,0 +1,12 @@
+query {
+  myCustomRecipes {
+    id
+    name
+    slot
+    ingredients {
+      foodId
+      grams
+    }
+    steps
+  }
+}

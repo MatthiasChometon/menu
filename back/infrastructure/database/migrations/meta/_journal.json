@@ -106,6 +106,34 @@
       "when": 1788370469494,
       "tag": "0014_clear_medusa",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1795540674676,
+      "tag": "0015_tiresome_wonder_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1795542970179,
+      "tag": "0016_previous_lilandra",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1795614541878,
+      "tag": "0017_magenta_gideon",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1795662845926,
+      "tag": "0018_user_scoped_read_indexes",
+      "breakpoints": true
     }
   ]
 }

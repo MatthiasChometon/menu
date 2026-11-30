@@ -1,25 +1,7 @@
 <script setup lang="ts">
 const { namespace } = defineProps<{ namespace: 'notice' | 'privacy' | 'terms' }>();
 
-const { t, tm, rt } = useNuxtApp().$i18n;
-
-type Section = { title: string; body: string[] };
-
-// tm() hands back raw messages: plain strings when nothing needs resolving, and
-// compiled nodes otherwise. Reading both is what keeps the page from breaking
-// the day a comma turns a line into something vue-i18n decides to compile.
-const asText = (value: unknown): string =>
-  typeof value === 'string' ? value : rt(value as Parameters<typeof rt>[0]);
-
-const sections = computed((): Section[] =>
-  (tm(`legal.${namespace}.sections`) as unknown[]).map((raw): Section => {
-    const entry = raw as { title: unknown; body: unknown[] };
-
-    return { title: asText(entry.title), body: entry.body.map(asText) };
-  }),
-);
-
-const title = computed((): string => t(`legal.${namespace}.title`));
+const { title, lead, sections } = useLegalDocument((): typeof namespace => namespace);
 const contact = computed((): string => String(useRuntimeConfig().public.legalContact));
 
 useSeoMeta({ title: (): string => title.value });
@@ -32,7 +14,7 @@ useSeoMeta({ title: (): string => title.value });
     <article class="mx-auto max-w-2xl">
       <header class="mb-8">
         <h1 class="text-3xl font-black sm:text-4xl">{{ title }}</h1>
-        <p class="mt-2 text-lg text-muted">{{ $t(`legal.${namespace}.lead`) }}</p>
+        <p class="mt-2 text-lg text-muted">{{ lead }}</p>
         <p class="mt-4 text-sm text-dimmed">{{ $t('legal.updated') }}</p>
       </header>
 

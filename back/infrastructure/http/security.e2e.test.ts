@@ -1,15 +1,18 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { Logger } from '@nestjs/common';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { startTestApp, type TestApp } from '../testing/e2e-app';
 
-const EMAIL = 'matthias@example.com';
+const EMAIL = 'admin@example.com';
 const PASSWORD = 'a-long-enough-password';
 
 let api: TestApp;
+let previousThrottleSkip: string | undefined;
 
 beforeAll(async (): Promise<void> => {
   // The rest of the suite runs with the limiter off so it can sign in freely.
   // This file is the one that checks the limiter, so it arms it — read at app
   // creation, which is why it can be set here rather than in the vitest config.
+  previousThrottleSkip = process.env.THROTTLE_SKIP;
   process.env.THROTTLE_SKIP = 'false';
   api = await startTestApp();
 });
@@ -19,7 +22,8 @@ afterAll(async (): Promise<void> => {
   // Put it back: the worker's environment outlives this file, and leaving the
   // limiter armed makes a later file fail on requests its own subject never
   // covered.
-  process.env.THROTTLE_SKIP = 'true';
+  if (previousThrottleSkip === undefined) delete process.env.THROTTLE_SKIP;
+  else process.env.THROTTLE_SKIP = previousThrottleSkip;
 });
 
 beforeEach(async (): Promise<void> => {
@@ -135,6 +139,24 @@ describe('what the API refuses to do', () => {
     }
 
     expect(codes).toContain('TOO_MANY_REQUESTS');
+  });
+
+  it('logs one line for a GraphQL query the limiter refuses, with its operation and code', async () => {
+    const warn = vi.spyOn(Logger.prototype, 'warn');
+    let refused = false;
+    for (let attempt = 0; attempt < 130 && !refused; attempt += 1) {
+      const response = await api.graphql('query { me { id } }');
+      refused = (response.errors ?? []).some(
+        (error) => error.extensions?.code === 'TOO_MANY_REQUESTS',
+      );
+    }
+
+    const lines = warn.mock.calls
+      .map(([line]): string => String(line))
+      .filter((line) => line.includes('TOO_MANY_REQUESTS'));
+    expect(refused).toBe(true);
+    expect(lines).toEqual(['Query.me 429 TOO_MANY_REQUESTS']);
+    warn.mockRestore();
   });
 
   it('drops a field the input never declared instead of trusting it', async () => {

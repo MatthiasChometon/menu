@@ -50,9 +50,14 @@ export default defineConfig(
   {
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',
-      '@typescript-eslint/no-floating-promises': 'warn',
-      '@typescript-eslint/no-unsafe-argument': 'warn',
+      '@typescript-eslint/no-floating-promises': ['error', { ignoreVoid: false }],
+      '@typescript-eslint/no-unsafe-argument': 'error',
+      '@typescript-eslint/consistent-type-definitions': ['error', 'type'],
+      '@typescript-eslint/no-non-null-assertion': 'error',
+      '@typescript-eslint/no-unnecessary-condition': 'error',
       'func-style': ['error', 'expression'],
+      eqeqeq: ['error', 'always', { null: 'ignore' }],
+      'no-console': 'error',
       'prefer-arrow-callback': 'error',
       '@typescript-eslint/explicit-function-return-type': [
         'error',

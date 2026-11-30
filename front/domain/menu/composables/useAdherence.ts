@@ -1,27 +1,31 @@
-export type WeekAdherence = {
-  weekOf: string;
-  eatenCount: number;
-  totalCount: number;
-  /** Share of planned meals actually eaten, 0 to 1. */
-  rate: number;
-};
+import type { WeekAdherence } from '../types/adherence.type';
+import { HISTORY_LENGTH } from '../constants/adherence';
+import { isWeekAdherence } from '../guards/adherence.guards';
+import { withWeek } from '../rules/with-week';
 
-const HISTORY_LENGTH = 4;
+const { storedValue, isArrayOf } = useStoredValue();
 
 let historyStore: Ref<WeekAdherence[]> | undefined;
+
+// The saved trend was there but unreadable (an old version, another tab, a hand
+// edit), so it was dropped: said out loud, not shown as a history that is simply
+// short.
+const isHistoryUnreadable = ref(false);
 
 // One store for every week ever looked at, not one per week: unlike the cooking
 // diary, the trend needs to compare weeks against each other, so they live
 // together under a single key.
 const historyOf = (): Ref<WeekAdherence[]> => {
-  historyStore ??= useLocalStorage<WeekAdherence[]>('adherence:history', []);
+  historyStore ??= storedValue<WeekAdherence[]>(
+    'adherence:history',
+    [],
+    isArrayOf(isWeekAdherence),
+    (): void => {
+      isHistoryUnreadable.value = true;
+    },
+  );
   return historyStore;
 };
-
-const withWeek = (history: WeekAdherence[], entry: WeekAdherence): WeekAdherence[] =>
-  [...history.filter((week): boolean => week.weekOf !== entry.weekOf), entry].sort(
-    (left, right): number => left.weekOf.localeCompare(right.weekOf),
-  );
 
 // How well a week planned turned into meals actually eaten: the ring on the
 // home page, plus a short trend behind it so progress — or the lack of it —
@@ -36,6 +40,10 @@ export const useAdherence = (
   /** The current week and, before it, up to three earlier ones this device has
    *  tallied — oldest first. */
   history: ComputedRef<WeekAdherence[]>;
+  /** The saved trend could not be read and was left out. */
+  hasFailed: ComputedRef<boolean>;
+  /** Acknowledges the failure: the trend starts again from this week. */
+  dismissFailure: () => void;
 } => {
   const totalCount = computed((): number =>
     (toValue(menu)?.days ?? []).reduce((total, day): number => total + day.meals.length, 0),
@@ -89,5 +97,9 @@ export const useAdherence = (
     totalCount,
     rate,
     history: computed((): WeekAdherence[] => historyOf().value.slice(-HISTORY_LENGTH)),
+    hasFailed: computed((): boolean => isHistoryUnreadable.value),
+    dismissFailure: (): void => {
+      isHistoryUnreadable.value = false;
+    },
   };
 };

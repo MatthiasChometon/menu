@@ -14,11 +14,11 @@ describe('where a sign-in lands', () => {
     expect(landingUrl(FRONT, false)).toBe(FRONT);
   });
 
-  it('does not double the slash when the address already ends in one', () => {
-    // Both spellings are ordinary things to put in a configuration, and the two
-    // slashes they would otherwise make are not the same URL.
-    expect(landingUrl(`${FRONT}/`, true)).toBe(`${FRONT}/profil`);
-    expect(landingUrl('http://localhost:3777//', true)).toBe('http://localhost:3777/profil');
-    expect(landingUrl(`${FRONT}/`, false)).toBe(FRONT);
+  it('sends a returning reader back to the page they were on', () => {
+    expect(landingUrl(FRONT, false, '/profil?tab=weight')).toBe(`${FRONT}/profil?tab=weight`);
+  });
+
+  it('still opens the profile first for somebody arriving for the first time', () => {
+    expect(landingUrl(FRONT, true, '/semaine')).toBe(`${FRONT}/profil`);
   });
 });

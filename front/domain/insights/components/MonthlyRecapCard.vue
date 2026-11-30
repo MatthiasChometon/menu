@@ -1,73 +1,18 @@
 <script setup lang="ts">
-import type { MonthlyCardData } from '../composables/useMonthlyRecapCard';
-import type { MonthlyRecap } from '../composables/useMonthlyRecap';
-import type { Menu } from '../../menu/types/menu.type';
-
-const { history } = useAdherence(undefined);
-const { entries } = useWeightLog();
-const { menuOf } = useMenu();
-const { recapOf } = useMonthlyRecap();
-const { draw, download, shareCard, canShareFiles } = useMonthlyRecapCard();
-const { nameOf } = useFoodFormat();
+const canvasRef = useTemplateRef<HTMLCanvasElement>('canvas');
 const localePath = useLocalePath();
-
-const canvasRef = ref<HTMLCanvasElement | null>(null);
-const colorMode = useColorMode();
-const { t, locale } = useNuxtApp().$i18n;
-const isSharing = ref(false);
-
-const eatenCountOf = (weekOf: string, menu: Menu, recipeId: string): number =>
-  useCookingLog(weekOf).eatenCountOf(menu, recipeId);
-
-const recap = computed((): MonthlyRecap | undefined =>
-  recapOf(history.value, entries.value, menuOf, eatenCountOf),
-);
-
-const weightValueOf = (current: MonthlyRecap): string =>
-  current.weightGainedKg === undefined
-    ? '—'
-    : `${current.weightGainedKg > 0 ? '+' : ''}${current.weightGainedKg.toFixed(1)} kg`;
-
-const budgetValueOf = (current: MonthlyRecap): string =>
-  current.averageBudget === undefined ? '—' : `${Math.round(current.averageBudget)} €`;
-
-const dataOf = (current: MonthlyRecap): MonthlyCardData => ({
-  wordmark: t('menu.brand'),
-  title: t('insights.recap.cardTitle'),
-  weightLabel: t('insights.recap.weight'),
-  weightValue: weightValueOf(current),
-  adherenceLabel: t('insights.recap.adherence'),
-  adherenceValue: `${Math.round(current.averageAdherenceRate * 100)}%`,
-  budgetLabel: t('insights.recap.budget'),
-  budgetValue: budgetValueOf(current),
-  dishesLabel: t('insights.recap.dishes'),
-  dishNames: current.favoriteDishes.map((recipe): string => nameOf(recipe)),
-  footer: t('insights.recap.footer'),
-});
-
-const redraw = async (): Promise<void> => {
-  if (canvasRef.value === null || recap.value === undefined) return;
-  await draw(canvasRef.value, dataOf(recap.value));
-};
-
-onMounted(redraw);
-watch([(): string => colorMode.value, locale, recap], redraw);
-
-const filename = (): string => `menu-bilan-${new Date().toISOString().slice(0, 10)}.png`;
-
-const onDownload = async (): Promise<void> => {
-  if (canvasRef.value === null) return;
-  await redraw();
-  await download(canvasRef.value, filename());
-};
-
-const onShare = async (): Promise<void> => {
-  if (canvasRef.value === null) return;
-  isSharing.value = true;
-  await redraw();
-  await shareCard(canvasRef.value, filename());
-  isSharing.value = false;
-};
+const {
+  recap,
+  hasEntriesFailed,
+  hasHistoryFailed,
+  refreshEntries,
+  dismissFailure,
+  hasFailed,
+  isSharing,
+  canShareFiles,
+  onDownload,
+  onShare,
+} = useMonthlyRecapCardView(canvasRef);
 </script>
 
 <template>
@@ -75,8 +20,40 @@ const onShare = async (): Promise<void> => {
     <h2 class="mb-1 text-lg font-semibold">{{ $t('insights.recap.title') }}</h2>
     <p class="mb-4 text-sm text-muted">{{ $t('insights.recap.lead') }}</p>
 
+    <!-- Not the empty invitation: "not enough data" would be wrong to tell
+         somebody whose weigh-ins are merely not loaded. -->
+    <UAlert
+      v-if="hasEntriesFailed"
+      role="alert"
+      color="error"
+      variant="subtle"
+      icon="i-lucide-triangle-alert"
+      :title="$t('insights.recap.loadFailed')"
+    >
+      <template #actions>
+        <UButton color="error" variant="subtle" @click="refreshEntries">
+          {{ $t('insights.recap.retry') }}
+        </UButton>
+      </template>
+    </UAlert>
+
+    <UAlert
+      v-else-if="hasHistoryFailed"
+      role="alert"
+      color="error"
+      variant="subtle"
+      icon="i-lucide-triangle-alert"
+      :title="$t('insights.recap.historyFailed')"
+    >
+      <template #actions>
+        <UButton color="error" variant="subtle" @click="dismissFailure">
+          {{ $t('insights.recap.dismiss') }}
+        </UButton>
+      </template>
+    </UAlert>
+
     <div
-      v-if="recap === undefined"
+      v-else-if="recap === undefined"
       class="rounded-xl border border-dashed border-default p-6 text-center"
     >
       <UIcon name="i-lucide-image" class="mx-auto size-8 text-dimmed" aria-hidden="true" />
@@ -93,7 +70,7 @@ const onShare = async (): Promise<void> => {
 
     <div v-else class="flex flex-col items-center gap-4">
       <canvas
-        ref="canvasRef"
+        ref="canvas"
         width="1080"
         height="1350"
         class="w-full max-w-xs rounded-3xl border border-default shadow-sm"
@@ -117,6 +94,10 @@ const onShare = async (): Promise<void> => {
           </UButton>
         </ClientOnly>
       </div>
+
+      <p v-if="hasFailed" role="alert" class="text-center text-sm text-error">
+        {{ $t('insights.recap.failed') }}
+      </p>
     </div>
   </section>
 </template>

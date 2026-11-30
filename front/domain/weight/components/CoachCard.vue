@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { CoachAdvice, CoachStatus } from '../composables/useWeightCoach';
+import { COACH_BADGE_CLASSES, COACH_ICONS } from '../constants';
 
 // The verdict on its own card, apart from the chart: it is the one line
 // somebody actually acts on, and a card says so more plainly than an
@@ -7,6 +8,7 @@ import type { CoachAdvice, CoachStatus } from '../composables/useWeightCoach';
 const { entries } = useWeightLog();
 const { adviceOf } = useWeightCoach();
 const { hasAnswered, adjustTargets } = useProfile();
+const { t } = useNuxtApp().$i18n;
 
 const advice = computed((): CoachAdvice => adviceOf(entries.value));
 
@@ -17,7 +19,7 @@ const canAdjust = computed(
 );
 
 const isAdjusting = ref(false);
-const adjustFailed = ref(false);
+const { hasFailed: adjustFailed, run } = useAttempt();
 const justAdjusted = ref(false);
 
 // Never applied silently: this only ever runs from the explicit click below,
@@ -27,7 +29,6 @@ watch(
   (): CoachStatus => advice.value.status,
   (): void => {
     justAdjusted.value = false;
-    adjustFailed.value = false;
   },
 );
 
@@ -36,30 +37,28 @@ const applyAdjustment = async (): Promise<void> => {
   if (delta === undefined) return;
 
   isAdjusting.value = true;
-  adjustFailed.value = false;
   try {
-    await adjustTargets(delta);
-    justAdjusted.value = true;
-  } catch {
-    adjustFailed.value = true;
+    await run(() => adjustTargets(delta));
+    justAdjusted.value = !adjustFailed.value;
   } finally {
     isAdjusting.value = false;
   }
 };
 
-const icons: Record<CoachStatus, string> = {
-  notEnoughData: 'i-lucide-hourglass',
-  tooSlow: 'i-lucide-battery-low',
-  onTrack: 'i-lucide-check',
-  tooFast: 'i-lucide-gauge',
-};
+// Literal keys, so the translation checker sees every one of them.
+const titles = computed((): Record<CoachStatus, string> => ({
+  notEnoughData: t('weight.coach.notEnoughData.title'),
+  tooSlow: t('weight.coach.tooSlow.title'),
+  onTrack: t('weight.coach.onTrack.title'),
+  tooFast: t('weight.coach.tooFast.title'),
+}));
 
-const badgeClasses: Record<CoachStatus, string> = {
-  notEnoughData: 'bg-elevated text-dimmed',
-  tooSlow: 'bg-warning/15 text-warning',
-  onTrack: 'bg-primary/15 text-primary',
-  tooFast: 'bg-warning/15 text-warning',
-};
+const descriptions = computed((): Record<CoachStatus, string> => ({
+  notEnoughData: t('weight.coach.notEnoughData.description'),
+  tooSlow: t('weight.coach.tooSlow.description'),
+  onTrack: t('weight.coach.onTrack.description'),
+  tooFast: t('weight.coach.tooFast.description'),
+}));
 
 // Signed, so a glance says "gaining" or "losing" without reading the digits.
 const rateLabel = computed((): string | undefined => {
@@ -75,15 +74,15 @@ const rateLabel = computed((): string | undefined => {
     <div class="flex items-start gap-3">
       <span
         class="flex size-10 shrink-0 items-center justify-center rounded-full"
-        :class="badgeClasses[advice.status]"
+        :class="COACH_BADGE_CLASSES[advice.status]"
       >
-        <UIcon :name="icons[advice.status]" class="size-5" aria-hidden="true" />
+        <UIcon :name="COACH_ICONS[advice.status]" class="size-5" aria-hidden="true" />
       </span>
 
       <div class="min-w-0">
-        <p class="font-semibold">{{ $t(`weight.coach.${advice.status}.title`) }}</p>
+        <p class="font-semibold">{{ titles[advice.status] }}</p>
         <p class="mt-0.5 text-sm text-muted">
-          {{ $t(`weight.coach.${advice.status}.description`) }}
+          {{ descriptions[advice.status] }}
         </p>
 
         <p v-if="rateLabel !== undefined" class="mt-2 text-xs text-dimmed">

@@ -1,6 +1,7 @@
-type MealPointer = { day: DayKey; slot: MealSlot };
+import { mealKey } from '../rules/meal-key';
 
-const pointerKey = (day: DayKey, slot: MealSlot): string => `${day}:${slot}`;
+const { storedValue, isRecordOf } = useStoredValue();
+const { isMealPointer } = useMealPointer();
 
 // One store per week: content traded on one week's board has nothing to do
 // with another week's.
@@ -10,7 +11,11 @@ const swapsFor = (weekOf: string): Ref<Record<string, MealPointer>> => {
   const existing = swapStores.get(weekOf);
   if (existing !== undefined) return existing;
 
-  const created = useLocalStorage<Record<string, MealPointer>>(`mealSwap:${weekOf}`, {});
+  const created = storedValue<Record<string, MealPointer>>(
+    `mealSwap:${weekOf}`,
+    {},
+    isRecordOf(isMealPointer),
+  );
   swapStores.set(weekOf, created);
   return created;
 };
@@ -30,12 +35,12 @@ export const useMealSwap = (
   const swaps = computed((): Record<string, MealPointer> => swapsFor(toValue(week)).value);
 
   const sourceOf = (day: DayKey, slot: MealSlot): MealPointer =>
-    swaps.value[pointerKey(day, slot)] ?? { day, slot };
+    swaps.value[mealKey(day, slot)] ?? { day, slot };
 
   const swapMeal = (dayA: DayKey, slotA: MealSlot, dayB: DayKey, slotB: MealSlot): void => {
     const store = swapsFor(toValue(week));
-    const keyA = pointerKey(dayA, slotA);
-    const keyB = pointerKey(dayB, slotB);
+    const keyA = mealKey(dayA, slotA);
+    const keyB = mealKey(dayB, slotB);
 
     store.value = {
       ...store.value,

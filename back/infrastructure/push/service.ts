@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { sendNotification, setVapidDetails, WebPushError } from 'web-push';
+import { PUSH_TIMEOUT_MS } from './constants';
 import { PushDelivery, PushRecipient } from './type';
 
 @Injectable()
@@ -20,7 +21,9 @@ export class PushService {
     const results = await Promise.all(
       recipients.map(async (recipient): Promise<string | undefined> => {
         try {
-          await sendNotification(recipient, JSON.stringify(delivery));
+          await sendNotification(recipient, JSON.stringify(delivery), {
+            timeout: PUSH_TIMEOUT_MS,
+          });
           return undefined;
         } catch (error: unknown) {
           if (

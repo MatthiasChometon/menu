@@ -1,14 +1,15 @@
-import { UseGuards } from '@nestjs/common';
+import { ParseUUIDPipe, UseGuards } from '@nestjs/common';
 import { Args, ID, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { CurrentUser } from '../../auth/currentUser/current-user';
 import { AuthGuard } from '../../auth/currentUser/guard';
 import { User } from '../../user/model';
 import { CurrentDevice } from './current-device';
 import { GroceryDeviceGuard } from './guard';
+import { deviceLabelPipe } from './label.pipe';
 import { GroceryDevice, PairedGroceryDevice } from './model';
 import { GroceryDeviceRepository } from './repository';
 import { DeviceTokenService } from './token.service';
-import { AuthenticatedDevice } from './type';
+import { type AuthenticatedDevice } from './type';
 
 @Resolver(() => GroceryDevice)
 export class GroceryDeviceResolver {
@@ -29,7 +30,7 @@ export class GroceryDeviceResolver {
   @UseGuards(AuthGuard)
   async pairGroceryDevice(
     @CurrentUser() user: User,
-    @Args('label') label: string,
+    @Args('label', deviceLabelPipe) label: string,
   ): Promise<PairedGroceryDevice> {
     const token = this.tokens.issue();
     const device = await this.devices.pair(user.id, label, this.tokens.fingerprint(token));
@@ -43,7 +44,7 @@ export class GroceryDeviceResolver {
   @UseGuards(AuthGuard)
   async unpairGroceryDevice(
     @CurrentUser() user: User,
-    @Args('deviceId', { type: () => ID }) deviceId: string,
+    @Args('deviceId', { type: () => ID }, ParseUUIDPipe) deviceId: string,
   ): Promise<boolean> {
     return this.devices.unpair(user.id, deviceId);
   }
@@ -54,11 +55,9 @@ export class GroceryDeviceResolver {
   })
   @UseGuards(GroceryDeviceGuard)
   async reportCarrefourSession(
-    @CurrentDevice() device: AuthenticatedDevice | undefined,
+    @CurrentDevice() device: AuthenticatedDevice,
     @Args('signedIn') signedIn: boolean,
   ): Promise<boolean> {
-    if (device === undefined) return false;
-
     await this.devices.reportCarrefourSession(device.id, signedIn);
     return true;
   }

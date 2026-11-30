@@ -1,7 +1,11 @@
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime';
 import { beforeEach, describe, expect, it } from 'vitest';
 import MicroGap from './MicroGap.vue';
-import type { Aisle, Day, Food, Menu, Micros, Recipe } from '../../menu/types/menu.type';
+import type { Aisle, Food } from '../../menu/types/food.type';
+import type { Day } from '../../menu/types/meal.type';
+import type { Micros } from '../../menu/types/micros.type';
+import type { Recipe } from '../../menu/types/recipe.type';
+import type { Menu } from '../../menu/types/week.type';
 
 // A food that meets every daily target exactly at 100 g except iron, which is
 // deliberately left low so it — and only it — stands out as the week's gap.

@@ -2,7 +2,7 @@ import { Field, ID, ObjectType } from '@nestjs/graphql';
 import { BugSeverity, BugStatus } from './enum';
 
 @ObjectType({ description: 'What the browser told us, so nobody had to type it.' })
-export class BugContext {
+class BugContext {
   @Field(() => String)
   page!: string;
 

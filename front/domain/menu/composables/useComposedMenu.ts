@@ -1,6 +1,8 @@
-import { daysFrom } from '../../planner/composables/usePlannerWeek';
-import { buildShoppingList } from '../utils/menu';
-import type { Day, FoodQuantity, Macros, Menu } from '../types/menu.type';
+import { daysFrom } from '../../planner/rules/window';
+import type { FoodQuantity } from '../types/food.type';
+import type { Macros } from '../types/macros.type';
+import type { Day } from '../types/meal.type';
+import type { Menu } from '../types/week.type';
 
 // Turns a week somebody composed into the same Menu shape the rest of the app
 // reads — but with the grammes worked out here rather than stored. A composition
@@ -19,9 +21,11 @@ export const useComposedMenu = (): {
   menuFor: (weekOf: string) => Promise<Menu | undefined>;
 } => {
   const { load } = useWeekPlanStore();
+  const { reportError } = useErrorReporting();
   const { recipeOf } = useRecipes();
-  const { foodOf } = useFoods();
+  const { quantitiesOf } = useRecipeQuantities();
   const { macrosOfQuantities } = useNutrition();
+  const { summarizeDays } = useMenuBuilder();
   const { solve } = useMacroSolver();
   const { freshOf } = useSeasonings();
   const { profile } = useProfile();
@@ -33,12 +37,7 @@ export const useComposedMenu = (): {
     const recipe = recipeOf(recipeId);
     if (recipe === undefined) return [];
 
-    return Object.entries(recipe.ingredients)
-      .map(([id, grams]): FoodQuantity | undefined => {
-        const food = foodOf(id);
-        return food === undefined ? undefined : { food, grams };
-      })
-      .filter((quantity): quantity is FoodQuantity => quantity !== undefined);
+    return quantitiesOf(recipe);
   };
 
   // One day of a composition, solved across all its meals at once: the targets
@@ -100,7 +99,12 @@ export const useComposedMenu = (): {
       const targets = profile.value?.targets;
       if (targets === undefined) return undefined;
 
-      const plan = await load(weekOf);
+      // A week that cannot be read is shown as a week with nothing in it: the
+      // menu pages have no retry of their own, and the failure is reported.
+      const plan = await load(weekOf).catch((error: unknown): undefined => {
+        reportError('menu:composedWeek', error);
+        return undefined;
+      });
       if (plan === undefined) return undefined;
 
       // In window order — from the day the week starts, not Monday — so the
@@ -113,23 +117,12 @@ export const useComposedMenu = (): {
         .filter((day): day is Day => day !== undefined);
       if (days.length === 0) return undefined;
 
-      const shoppingList = buildShoppingList(days);
-      const usedIds = new Set(days.flatMap((day) => day.meals.map((meal) => meal.recipe.id)));
-      const recipes = [...usedIds]
-        .map((id) => recipeOf(id))
-        .filter(
-          (recipe): recipe is NonNullable<ReturnType<typeof recipeOf>> => recipe !== undefined,
-        );
-
       return {
         weekOf,
         targets,
         tolerancePct: TOLERANCE,
         days,
-        recipes,
-        shoppingList,
-        freshSeasonings: freshOf(recipes),
-        totalPrice: shoppingList.reduce((total, line): number => total + line.price, 0),
+        ...summarizeDays(days, { recipeOf, freshOf }),
       };
     },
   };

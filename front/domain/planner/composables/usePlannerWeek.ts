@@ -1,66 +1,5 @@
-// How far ahead a window may be composed. Far enough to plan a holiday, short
-// enough that the list stays a list: nobody scrolls to December in August.
-const WEEKS_AHEAD = 5;
-
-// A window is the next few days, starting today. Seven by default — a week of
-// food — but shorter when someone only wants to plan the days right ahead. It is
-// never longer than seven: past that a weekday would repeat, and the days are
-// stored by weekday.
-export const DEFAULT_LENGTH = 7;
-export const MIN_LENGTH = 3;
-export const MAX_LENGTH = 7;
-
-const pad = (value: number): string => String(value).padStart(2, '0');
-
-const asWeekOf = (day: Date): string =>
-  `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
-
-/** The day a window starts on, at midnight, shifted by whole weeks. No longer
- *  snapped to Monday: a window runs from today, so it never plans a day that has
- *  already passed. */
-export const startOf = (day: Date, weeks = 0): string => {
-  const start = new Date(day);
-  start.setHours(0, 0, 0, 0);
-  start.setDate(start.getDate() + weeks * 7);
-
-  return asWeekOf(start);
-};
-
-/** The windows open to composing: the one starting today, then the ones a week,
- *  two weeks… ahead. All start on the same weekday as today, so the rotation of
- *  their days is the same. */
-export const weeksFrom = (day: Date): string[] =>
-  Array.from({ length: WEEKS_AHEAD + 1 }, (_, offset): string => startOf(day, offset));
-
-/** The window to open on: the one starting today, unless it is already composed,
- *  in which case the next. Composing is nearly always done ahead, but a fridge
- *  that is empty today beats one stocked for a week away. */
-export const weekToCompose = (day: Date, plannedWeeks: string[]): string => {
-  const current = startOf(day);
-
-  return plannedWeeks.includes(current) ? startOf(day, 1) : current;
-};
-
-const WEEKDAYS: readonly DayKey[] = [
-  'monday',
-  'tuesday',
-  'wednesday',
-  'thursday',
-  'friday',
-  'saturday',
-  'sunday',
-];
-
-/** The weekday keys a window covers, in order from the day it starts. A window
- *  beginning on a Friday reads Friday, Saturday, Sunday, Monday… so day zero is
- *  the day it actually begins. Kept to whole weekdays, one each, which is why the
- *  length never exceeds seven. */
-export const daysFrom = (weekOf: string, length: number = DEFAULT_LENGTH): DayKey[] => {
-  const startIndex = (new Date(`${weekOf}T00:00:00`).getDay() + 6) % 7;
-  const span = Math.max(MIN_LENGTH, Math.min(MAX_LENGTH, length));
-
-  return Array.from({ length: span }, (_, offset): DayKey => WEEKDAYS[(startIndex + offset) % 7]!);
-};
+import { WINDOW } from '../constants';
+import { daysFrom, weeksFrom, weekToCompose } from '../rules/window';
 
 // The window being composed, and how many days it spans. Deliberately its own
 // state, not the one the rest of the app is reading: browsing last week's
@@ -86,7 +25,7 @@ export const usePlannerWeek = (): {
 
   const week = useState<string>('planner:week', (): string => '');
   const now = useState<Date | undefined>('planner:now', (): undefined => undefined);
-  const length = useState<number>('planner:length', (): number => DEFAULT_LENGTH);
+  const length = useState<number>('planner:length', (): number => WINDOW.defaultLength);
 
   // Today is knowable only in the browser, and only after the markup built weeks
   // ago has been hydrated — reading it any earlier makes the server and the
@@ -116,9 +55,10 @@ export const usePlannerWeek = (): {
   const canGo = (step: number): boolean => weeks.value[index.value + step] !== undefined;
 
   const dateOf = (weekOf: string): string =>
-    new Date(`${weekOf}T00:00:00`).toLocaleDateString(locale.value, {
+    new Date(utcMidnightOf(weekOf)).toLocaleDateString(locale.value, {
       day: 'numeric',
       month: 'long',
+      timeZone: 'UTC',
     });
 
   return {

@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import type { DropdownMenuItem } from '@nuxt/ui';
-
 const {
   day,
   targets,
@@ -23,90 +21,16 @@ const {
   weekDays?: FlexedDay[];
 }>();
 
-const { locale, t } = useNuxtApp().$i18n;
-const { selectedWeek } = useSelectedWeek();
-const { isDayOff, setDayOff, clearDayOff } = useMealOverrides(selectedWeek);
-const { swapDay } = useMealSwap(selectedWeek);
-const { assignedOriginOf } = useLeftovers(selectedWeek);
-
-// The slots this day actually has, so "day off" and "swap" only ever touch
-// meals the day is showing — never a slot the plan left empty.
-const slots = computed((): MealSlot[] => day.meals.map((meal): MealSlot => meal.slot));
-
-// Every day after this one, in week order: what a leftover from today could
-// still reach. A slot already spoken for by another origin is left out — one
-// pot covers one slot at a time.
-const laterDays = computed((): FlexedDay[] => {
-  const selfIndex = weekDays.findIndex((entry): boolean => entry.key === day.key);
-  return selfIndex === -1 ? [] : weekDays.slice(selfIndex + 1);
-});
-
-const leftoverTargetsFor = (slot: MealSlot): DayKey[] =>
-  laterDays.value
-    .filter(
-      (candidate): boolean =>
-        candidate.meals.some((meal): boolean => meal.slot === slot) &&
-        assignedOriginOf(candidate.key, slot) === undefined,
-    )
-    .map((candidate): DayKey => candidate.key);
-
-const isOff = computed((): boolean => isDayOff(day.key, slots.value));
-
-const flexItems = computed((): DropdownMenuItem[][] => [
-  [
-    isOff.value
-      ? {
-          label: t('menu.flex.dayOff.undo'),
-          icon: 'i-lucide-rotate-ccw',
-          onSelect: (): void => clearDayOff(day.key, slots.value),
-        }
-      : {
-          label: t('menu.flex.dayOff.mark'),
-          icon: 'i-lucide-coffee',
-          onSelect: (): void => setDayOff(day.key, slots.value),
-        },
-  ],
-  otherDayKeys.map((otherKey): DropdownMenuItem => ({
-    label: `${t('menu.flex.swap.action')} ${t(`menu.day.${otherKey}`)}`,
-    icon: 'i-lucide-shuffle',
-    onSelect: (): void => swapDay(day.key, otherKey, slots.value),
-  })),
-]);
-
-// "Lundi" alone does not say which Monday. Reading a week meant counting rows
-// to work out where today was, and a shopping list bought on the wrong week is
-// the mistake that costs a trip.
-const dateLabel = computed((): string | undefined =>
-  date === undefined
-    ? undefined
-    : date.toLocaleDateString(locale.value, { day: 'numeric', month: 'long' }),
-);
-
-// A day already gone, dimmed so the eye skips it: the week reads as "here is
-// what is left", not "here is a list you must scan for the useful rows".
-//
-// Client-only, like the open card below: "now" on a prerendered page is the day
-// it was built, so before hydration nothing is greyed rather than the wrong
-// thing being greyed.
-const isMounted = useMounted();
-const isPast = computed((): boolean => {
-  if (!isMounted.value || date === undefined || isToday) return false;
-
-  const startOfToday = new Date();
-  startOfToday.setHours(0, 0, 0, 0);
-  return date < startOfToday;
-});
-
-const isOpen = ref(defaultOpen);
-
-// The current day is only known once mounted (a prerendered page would freeze
-// whatever day it was built on), so the open card follows that late signal.
-watch(
-  (): boolean => defaultOpen,
-  (value): void => {
-    isOpen.value = value;
-  },
-);
+const { dayLabel } = useMenuLabels();
+const { leftoverTargetsFor, isOff, flexItems, dateLabel, isPast, isOpen, hasBeenOpened } =
+  useDayCard({
+    day: (): FlexedDay => day,
+    date: (): Date | undefined => date,
+    isToday: (): boolean => isToday,
+    otherDayKeys: (): DayKey[] => otherDayKeys,
+    weekDays: (): FlexedDay[] => weekDays,
+    defaultOpen: (): boolean => defaultOpen,
+  });
 </script>
 
 <template>
@@ -130,7 +54,7 @@ watch(
           <span
             class="flex min-w-0 flex-col leading-tight sm:flex-row sm:items-baseline sm:gap-2.5"
           >
-            <span class="font-serif text-2xl">{{ $t(`menu.day.${day.key}`) }}</span>
+            <span class="font-serif text-2xl">{{ dayLabel(day.key) }}</span>
             <span v-if="dateLabel !== undefined" class="text-sm text-muted tabular-nums">
               {{ dateLabel }}
             </span>
@@ -151,32 +75,25 @@ watch(
           />
         </button>
 
-        <UDropdownMenu :items="flexItems">
-          <UButton
-            icon="i-lucide-ellipsis-vertical"
-            color="neutral"
-            variant="ghost"
-            size="sm"
-            class="shrink-0"
-            :aria-label="$t('menu.flex.dayActions')"
-          />
-        </UDropdownMenu>
+        <UiActionsMenu :items="flexItems" :label="$t('menu.flex.dayActions')" />
       </div>
     </template>
 
     <div v-show="isOpen" :id="`day-${day.key}`" class="space-y-1 p-2">
-      <MenuMealRow
-        v-for="meal in day.meals"
-        :key="meal.slot"
-        :meal="meal"
-        :day-key="day.key"
-        :leftover-targets="leftoverTargetsFor(meal.slot)"
-      />
+      <template v-if="hasBeenOpened">
+        <MenuMealRow
+          v-for="meal in day.meals"
+          :key="meal.slot"
+          :meal="meal"
+          :day-key="day.key"
+          :leftover-targets="leftoverTargetsFor(meal.slot)"
+        />
 
-      <div class="mt-2 rounded-2xl bg-elevated/50 p-4">
-        <p class="mb-3 text-sm font-semibold">{{ $t('menu.dayTotal') }}</p>
-        <MenuMacroBar :macros="day.macros" :targets="targets" compact />
-      </div>
+        <div class="mt-2 rounded-2xl bg-elevated/50 p-4">
+          <p class="mb-3 text-sm font-semibold">{{ $t('menu.dayTotal') }}</p>
+          <MenuMacroBar :macros="day.macros" :targets="targets" compact />
+        </div>
+      </template>
     </div>
   </UCard>
 </template>

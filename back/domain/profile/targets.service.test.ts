@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { Appetite, DailyActivity, Goal, Sex, StarchQuality, TrainingType } from './enum';
+import { Appetite } from './enum/appetite';
+import { DailyActivity } from './enum/daily-activity';
+import { Goal } from './enum/goal';
+import { Sex } from './enum/sex';
+import { StarchQuality } from './enum/starch-quality';
+import { TrainingType } from './enum/training-type';
 import { NutritionTargetsService } from './targets.service';
 import { Measurements } from './type';
 import { buildMeasurements } from './testing/measurements.builder';

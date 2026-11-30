@@ -1,0 +1,6 @@
+mutation {
+  claimGroceryJob {
+    id
+    status
+  }
+}

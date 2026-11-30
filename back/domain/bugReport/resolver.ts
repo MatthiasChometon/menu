@@ -5,27 +5,15 @@ import { AuthGuard } from '../auth/currentUser/guard';
 import { User } from '../user/model';
 import { Admins } from '../auth/admin/admins.service';
 import { AdminGuard } from '../auth/admin/guard';
-import { BlockReporterInput, BugStatusInput, ReportBugInput } from './input';
+import { BlockReporterInput } from './input/block-reporter.input';
+import { BugStatusInput } from './input/bug-status.input';
+import { ReportBugInput } from './input/report-bug.input';
+import { presentBugReport } from './mapper';
 import { BugReport } from './model';
 import { UserRepository } from '../user/repository';
-import { BugReportRepository, type ReportWithReporter } from './repository';
+import { BugReportRepository } from './repository';
 import { BugReportService } from './service';
-import type { BugReportRecord } from './type';
-
-const present = (
-  record: BugReportRecord,
-  reporterEmail: string | null,
-  reporterBlocked = false,
-): BugReport => ({
-  id: record.id,
-  severity: record.severity,
-  message: record.message,
-  context: record.context,
-  status: record.status,
-  reportedBy: reporterEmail,
-  reporterBlocked,
-  createdAt: record.createdAt.toISOString(),
-});
+import type { ReportWithReporter } from './type';
 
 @Resolver(() => BugReport)
 export class BugReportResolver {
@@ -46,7 +34,7 @@ export class BugReportResolver {
   ): Promise<BugReport> {
     const record = await this.service.report(user, input);
 
-    return present(record, user.email);
+    return presentBugReport(record, user.email);
   }
 
   // Asked by the front so it can hide a menu entry that would only ever fail.
@@ -67,7 +55,7 @@ export class BugReportResolver {
     const records = await this.reports.findAll();
 
     return records.map((record: ReportWithReporter): BugReport =>
-      present(record, record.reporterEmail, record.reporterBlocked),
+      presentBugReport(record, record.reporterEmail, record.reporterBlocked),
     );
   }
 
@@ -101,6 +89,6 @@ export class BugReportResolver {
   async setBugStatus(@Args('input') input: BugStatusInput): Promise<BugReport | undefined> {
     const record = await this.reports.setStatus(input.id, input.status);
 
-    return record === undefined ? undefined : present(record, null);
+    return record === undefined ? undefined : presentBugReport(record, null);
   }
 }

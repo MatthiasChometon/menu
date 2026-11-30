@@ -50,6 +50,32 @@ const WEEK_DAYS = [
   'SUNDAY',
 ] as const;
 
+// What each list the pages read holds when nobody has anything saved yet.
+const EMPTY_READS: Record<string, unknown> = {
+  amIAdmin: false,
+  googleEnabled: false,
+  householdMembers: [],
+  myWeightEntries: [],
+  myCustomFoods: [],
+  myCustomRecipes: [],
+  improvementRequests: [],
+  bugReports: [],
+  myGroceryDevices: [],
+  myGrocerySlotWindows: [],
+  groceryPushKey: null,
+};
+
+// Every read the pages sent that the stub above does not know.
+const unstubbed: string[] = [];
+
+test.beforeEach((): void => {
+  unstubbed.length = 0;
+});
+
+test.afterEach((): void => {
+  expect(unstubbed, 'GraphQL operations nobody stubbed').toEqual([]);
+});
+
 const simuleSession = async (page: import('@playwright/test').Page): Promise<void> => {
   await page.route('**/graphql', async (route): Promise<void> => {
     const corps = route.request().postDataJSON() as {
@@ -58,7 +84,7 @@ const simuleSession = async (page: import('@playwright/test').Page): Promise<voi
     } | null;
     const requete = corps?.query ?? '';
 
-    if (requete.includes('query me')) return route.fulfill({ json: { data: { me: SESSION.me } } });
+    if (/query\s+me\b/.test(requete)) return route.fulfill({ json: { data: { me: SESSION.me } } });
     if (requete.includes('query myProfile'))
       return route.fulfill({ json: { data: { myProfile: SESSION.myProfile } } });
     if (requete.includes('query myWeekPlan'))
@@ -77,7 +103,20 @@ const simuleSession = async (page: import('@playwright/test').Page): Promise<voi
         },
       });
 
-    return route.fulfill({ json: { data: {} } });
+    // Every other read answers what the schema promises for "nothing yet": the
+    // app treats a reply without its field as a broken one, so an empty object
+    // would not stand for an empty list.
+    const operation = /query\s+(\w+)/.exec(requete)?.[1] ?? '';
+    if (operation in EMPTY_READS)
+      return route.fulfill({ json: { data: { [operation]: EMPTY_READS[operation] } } });
+
+    // Recorded and failed by the afterEach below: an error answer alone would
+    // only show up as a page that quietly fails to load.
+    unstubbed.push(operation || requete);
+
+    return route.fulfill({
+      json: { errors: [{ message: `Not stubbed by the test: ${operation || requete}` }] },
+    });
   });
 };
 
@@ -126,7 +165,7 @@ const inspecteDialogue = async (
       const c = control.getBoundingClientRect();
       if (c.width === 0 || c.height === 0) continue;
 
-      const nom = `${control.tagName.toLowerCase()} "${(control.textContent ?? '').trim().slice(0, 25)}"`;
+      const nom = `${control.tagName.toLowerCase()} "${control.textContent.trim().slice(0, 25)}"`;
       if (c.right > vw + 1 || c.left < -1)
         trouves.push({
           quoi: 'controle hors de l ecran',
@@ -185,6 +224,7 @@ test('chaque pop-up dans chaque format', async ({ page }) => {
     await page.goto('/courses');
     await page.getByRole('banner').waitFor();
     await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 20_000 });
+    await expect(page.locator('main [role="alert"]')).toHaveCount(0);
     // « Tout décocher » n'apparaît qu'une fois quelque chose de coché.
     await page.locator('main button[aria-pressed="false"]').first().click();
     await page.getByRole('button', { name: 'Tout décocher' }).click();
@@ -205,6 +245,7 @@ test('chaque pop-up dans chaque format', async ({ page }) => {
     await page.goto('/profil');
     await page.getByRole('banner').waitFor();
     await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 20_000 });
+    await expect(page.locator('main [role="alert"]')).toHaveCount(0);
     await page.getByRole('button', { name: /supprimer mon compte/i }).click();
     await controle('suppression-compte', format.nom);
     await page.keyboard.press('Escape');
@@ -219,8 +260,9 @@ test('chaque pop-up dans chaque format', async ({ page }) => {
     // The recipe's portion select only shows for a dish served more than once
     // in the week: beefLentilBolognese fills a lunch every day of the composed
     // week above, so its page has the dropdown to test.
+    // The language picker is a native select: its list belongs to the browser,
+    // not to the page, so there is no popup of ours to keep on screen.
     for (const [nom, chemin, accessible] of [
-      ['langue', '/', 'Choisir la langue'],
       ['semaine-composer', '/composer', 'Choisir le jour de départ'],
       ['portions', '/recette/beefLentilBolognese', 'Quantités à préparer'],
     ] as const) {

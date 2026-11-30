@@ -1,4 +1,4 @@
-import type { WeekAdherence } from '../../menu/composables/useAdherence';
+import type { WeekAdherence } from '../../menu/types/adherence.type';
 import type { WeightEntry } from '../../weight/types/weight.type';
 
 export type ProgressionWeek = {

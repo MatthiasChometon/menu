@@ -1,59 +1,25 @@
 <script setup lang="ts">
-import type { MeasurementsInput } from '#gql';
+import { MAX_HOUSEHOLD_MEMBERS } from '../constants';
 
-const { members, isLoading, add, update, remove } = useHousehold();
-
-// The same ceiling the API enforces. Repeated here so the button disappears
-// before somebody fills a form they are not allowed to save, not to be the
-// thing that stops them: the server refuses regardless.
-const MAX_MEMBERS = 12;
-
-type Draft = { id?: string; name: string; answers?: MeasurementsInput };
-
-const draft = ref<Draft>();
-const isNaming = ref(true);
-const removing = ref<string>();
-const hasFailed = ref(false);
-
-const startAdding = (): void => {
-  draft.value = { name: '' };
-  isNaming.value = true;
-  hasFailed.value = false;
-};
-
-const startEditing = (member: Member): void => {
-  draft.value = { id: member.id, name: member.name, answers: answersOfMember(member) };
-  isNaming.value = true;
-  hasFailed.value = false;
-};
-
-const close = (): void => {
-  draft.value = undefined;
-};
-
-// The name is asked first and on its own: it is one short answer, and putting
-// it inside the wizard would mean a ninth step that is not a question about
-// anybody's body.
-const saveAnswers = async (answers: MeasurementsInput): Promise<void> => {
-  const current = draft.value;
-  if (current === undefined) return;
-
-  if (current.id === undefined) await add(current.name, answers);
-  else await update(current.id, current.name, answers);
-
-  close();
-};
-
-const confirmRemoval = async (id: string): Promise<void> => {
-  removing.value = undefined;
-  hasFailed.value = false;
-
-  try {
-    await remove(id);
-  } catch {
-    hasFailed.value = true;
-  }
-};
+const {
+  members,
+  isLoading,
+  hasFailed: hasLoadFailed,
+  refresh,
+  add,
+  update,
+  remove,
+} = useHousehold();
+const {
+  draft,
+  removing,
+  hasFailed,
+  startAdding,
+  startEditing,
+  close,
+  saveAnswers,
+  confirmRemoval,
+} = useHouseholdEditor({ add, update, remove });
 </script>
 
 <template>
@@ -66,43 +32,31 @@ const confirmRemoval = async (id: string): Promise<void> => {
       <span class="sr-only">{{ $t('accessibility.loading') }}</span>
     </div>
 
-    <!-- Filling somebody in takes over the section: the list underneath would
-         only be a reminder of what is not being edited. -->
-    <div v-else-if="draft !== undefined" class="rounded-2xl border border-default p-4 sm:p-5">
-      <div v-if="isNaming">
-        <UFormField :label="$t('profile.household.name')" class="mb-5">
-          <UInput
-            v-model="draft.name"
-            size="xl"
-            autofocus
-            :placeholder="$t('profile.household.namePlaceholder')"
-            @keyup.enter="draft.name.trim() !== '' && (isNaming = false)"
-          />
-        </UFormField>
+    <!-- Not an empty list: "you cook for yourself" would be a lie about people
+         who are merely not loaded, and adding one would look like the first. -->
+    <UAlert
+      v-else-if="hasLoadFailed"
+      role="alert"
+      color="error"
+      variant="subtle"
+      icon="i-lucide-triangle-alert"
+      :title="$t('profile.household.loadFailed')"
+    >
+      <template #actions>
+        <UButton color="error" variant="subtle" @click="refresh">
+          {{ $t('profile.retry') }}
+        </UButton>
+      </template>
+    </UAlert>
 
-        <div class="flex gap-3">
-          <UButton color="neutral" variant="ghost" size="xl" @click="close">
-            {{ $t('profile.household.cancel') }}
-          </UButton>
-          <UButton
-            class="ml-auto font-semibold text-white"
-            size="xl"
-            trailing-icon="i-lucide-arrow-right"
-            :disabled="draft.name.trim() === ''"
-            @click="isNaming = false"
-          >
-            {{ $t('profile.household.continue') }}
-          </UButton>
-        </div>
-      </div>
-
-      <div v-else>
-        <p class="mb-5 font-semibold">
-          {{ $t('profile.household.answersFor', { name: draft.name.trim() }) }}
-        </p>
-        <ProfileForm :initial="draft.answers" :save="saveAnswers" @saved="close" />
-      </div>
-    </div>
+    <ProfileHouseholdMemberForm
+      v-else-if="draft !== undefined"
+      v-model:name="draft.name"
+      :answers="draft.answers"
+      :save="saveAnswers"
+      @cancel="close"
+      @saved="close"
+    />
 
     <template v-else>
       <p v-if="members.length === 0" class="mb-4 text-muted">
@@ -161,6 +115,7 @@ const confirmRemoval = async (id: string): Promise<void> => {
 
       <UAlert
         v-if="hasFailed"
+        role="alert"
         class="mb-4"
         color="error"
         variant="subtle"
@@ -168,7 +123,7 @@ const confirmRemoval = async (id: string): Promise<void> => {
         :title="$t('profile.household.error')"
       />
 
-      <p v-if="members.length >= MAX_MEMBERS" class="text-muted">
+      <p v-if="members.length >= MAX_HOUSEHOLD_MEMBERS" class="text-muted">
         {{ $t('profile.household.full') }}
       </p>
       <UButton

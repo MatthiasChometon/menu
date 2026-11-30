@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { daysFrom, startOf, weeksFrom, weekToCompose } from './usePlannerWeek';
+import { daysFrom, weeksFrom, weekToCompose } from '../rules/window';
 
 // A Thursday: a window starts on the day itself now, so this is day zero.
-const THURSDAY = new Date('2026-08-20T14:00:00');
+const THURSDAY = new Date('2026-08-20T12:00:00Z');
 
 describe('the windows open to composing', () => {
   it('starts on the day itself, at midnight — never rewound to Monday', () => {
     expect(startOf(THURSDAY)).toBe('2026-08-20');
-    expect(startOf(new Date('2026-08-20T00:00:00'))).toBe('2026-08-20');
+    expect(startOf(new Date('2026-08-19T22:00:00Z'))).toBe('2026-08-20');
     expect(startOf(THURSDAY, 1)).toBe('2026-08-27');
   });
 
@@ -50,5 +50,13 @@ describe('the days a window covers', () => {
   it('never runs shorter than three days or longer than a week', () => {
     expect(daysFrom('2026-08-20', 1)).toHaveLength(3);
     expect(daysFrom('2026-08-20', 12)).toHaveLength(7);
+  });
+});
+
+describe('the planner week label', () => {
+  it('names a plain date in the reader language, whatever the zone of the device', () => {
+    // A plain date is read as a UTC midnight; formatted in a local zone behind
+    // UTC it would come out as the 25th.
+    expect(usePlannerWeek().dateOf('2026-10-26')).toBe('October 26');
   });
 });

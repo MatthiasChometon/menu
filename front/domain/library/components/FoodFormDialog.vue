@@ -1,75 +1,17 @@
 <script setup lang="ts">
-import type { CustomFood, CustomFoodDraft } from '../../customCatalog/types/customCatalog.type';
+import type { CustomFood } from '../../customCatalog/types/customCatalog.type';
 
-// Creates or edits one of the reader's own foods. Editing is told apart from
-// creating by whether a food was handed in at all, so the same dialog and the
-// same validation serve both — a second form would only ever drift from this one.
+// Creates or edits one of the reader's own foods; the sheet and its validation
+// live in `useFoodForm`.
 const { food } = defineProps<{ food?: CustomFood }>();
 const open = defineModel<boolean>({ required: true });
 
-const { create, update } = useMyFoods();
 const { t } = useNuxtApp().$i18n;
 const { maxNameLength, maxKcal, maxMacro, maxPricePerKg } = useCustomCatalogConstraints().food;
-
-const isEditing = computed((): boolean => food !== undefined);
-
-const blankDraft = (): CustomFoodDraft => ({
-  name: '',
-  kcal: 0,
-  protein: 0,
-  fat: 0,
-  carbs: 0,
-  fiber: 0,
-  pricePerKg: 0,
-});
-
-const draft = ref<CustomFoodDraft>(food === undefined ? blankDraft() : { ...food });
-const isSaving = ref(false);
-const saveFailed = ref(false);
-
-// Reset to a blank sheet (or the food being edited) each time the dialog
-// opens: closing it on a half-filled form should not leave that draft behind
-// for the next food it is asked to create.
-watch(open, (isOpen): void => {
-  if (!isOpen) return;
-  draft.value = food === undefined ? blankDraft() : { ...food };
-  saveFailed.value = false;
-});
-
-const isNameValid = computed((): boolean => {
-  const trimmed = draft.value.name.trim();
-  return trimmed.length > 0 && trimmed.length <= maxNameLength;
-});
-
-const isMacroValid = (value: number, max: number): boolean => value >= 0 && value <= max;
-
-const isValid = computed(
-  (): boolean =>
-    isNameValid.value &&
-    isMacroValid(draft.value.kcal, maxKcal) &&
-    isMacroValid(draft.value.protein, maxMacro) &&
-    isMacroValid(draft.value.fat, maxMacro) &&
-    isMacroValid(draft.value.carbs, maxMacro) &&
-    isMacroValid(draft.value.fiber, maxMacro) &&
-    isMacroValid(draft.value.pricePerKg, maxPricePerKg),
+const { isEditing, draft, isSaving, saveFailed, isValid, submit } = useFoodForm(
+  (): CustomFood | undefined => food,
+  open,
 );
-
-const submit = async (): Promise<void> => {
-  if (!isValid.value) return;
-
-  isSaving.value = true;
-  saveFailed.value = false;
-  try {
-    const input: CustomFoodDraft = { ...draft.value, name: draft.value.name.trim() };
-    if (food === undefined) await create(input);
-    else await update(food.id, input);
-    open.value = false;
-  } catch {
-    saveFailed.value = true;
-  } finally {
-    isSaving.value = false;
-  }
-};
 </script>
 
 <template>
@@ -114,6 +56,7 @@ const submit = async (): Promise<void> => {
 
         <UAlert
           v-if="saveFailed"
+          role="alert"
           color="error"
           variant="subtle"
           icon="i-lucide-triangle-alert"

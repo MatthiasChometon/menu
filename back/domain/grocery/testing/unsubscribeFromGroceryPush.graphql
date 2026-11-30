@@ -1,0 +1,3 @@
+mutation ($endpoint: String!) {
+  unsubscribeFromGroceryPush(endpoint: $endpoint)
+}

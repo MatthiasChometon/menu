@@ -1,12 +1,10 @@
 import type { WeightEntry } from '../types/weight.type';
+import { chronological } from '../rules/chronological';
 
-export type TrendPoint = { date: string; kg: number };
-export type TargetPoint = { date: string; minKg: number; maxKg: number };
+type TrendPoint = { date: string; kg: number };
+type TargetPoint = { date: string; minKg: number; maxKg: number };
 
 const MOVING_AVERAGE_WINDOW = 3;
-
-const chronological = (entries: WeightEntry[]): WeightEntry[] =>
-  [...entries].sort((a, b): number => a.date.localeCompare(b.date));
 
 // Smooths the day-to-day noise (water, food, timing) a raw weigh-in carries,
 // without needing a fixed calendar cadence — it averages the last few

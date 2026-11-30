@@ -1,0 +1,8 @@
+query {
+  improvementRequests {
+    id
+    message
+    importance
+    status
+  }
+}

@@ -19,6 +19,36 @@ export default withNuxt(
     },
   },
   {
+    // Type-aware rules need the project service. The Nuxt tsconfig is a solution-style
+    // file that references the generated ones, which typescript-eslint follows.
+    files: ['**/*.{ts,vue}'],
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+        extraFileExtensions: ['.vue'],
+      },
+    },
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/no-non-null-assertion': 'error',
+      '@typescript-eslint/no-floating-promises': ['error', { ignoreVoid: false }],
+      '@typescript-eslint/no-unnecessary-condition': 'error',
+      eqeqeq: ['error', 'always', { null: 'ignore' }],
+      'no-console': 'error',
+    },
+  },
+  {
+    // Command-line scripts report through the console.
+    files: ['**/scripts/**/*.ts'],
+    rules: { 'no-console': 'off' },
+  },
+  {
+    // A test may assert on a value it has just checked exists.
+    files: ['**/*.test.ts'],
+    rules: { '@typescript-eslint/no-non-null-assertion': 'off' },
+  },
+  {
     files: ['infrastructure/**/*.{ts,vue}'],
     rules: {
       'no-restricted-imports': [
@@ -50,5 +80,10 @@ export default withNuxt(
         messageSyntaxVersion: '^11.0.0',
       },
     },
+  },
+  {
+    // Every key is literal in every slice (see useMenuLabels, usePlannerLabels).
+    files: ['domain/**/*.{ts,vue}'],
+    rules: { '@intlify/vue-i18n/no-dynamic-keys': 'error' },
   },
 );

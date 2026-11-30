@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { WeekAdherence } from '../composables/useAdherence';
+import type { WeekAdherence } from '../types/adherence.type';
 
 // The four weeks behind the ring, so a losing streak or a good run shows at a
 // glance instead of hiding inside a single percentage.

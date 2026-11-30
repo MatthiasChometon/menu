@@ -3,7 +3,9 @@
 A precision instrument, kept warm. The app weighs food to the gram, so the
 **number is the hero**; a deep chard green and a turmeric signal keep it from
 ever reading like a lab. Everything here is driven by tokens in
-[`style/main.css`](./style/main.css) and the Nuxt UI colour map in
+[`domain/menu/style/tokens.css`](../../domain/menu/style/tokens.css) (palette, fonts, canvas and
+macro colours; imported by [`style/main.css`](./style/main.css) through the `#brand-tokens` alias,
+which only reads them) and the Nuxt UI colour map in
 [`app.config.ts`](../../app.config.ts) — change those two and the whole app
 follows.
 
@@ -14,7 +16,7 @@ follows.
 - **North star**: legible before it is pretty. It is read at arm's length,
   offline, under supermarket light.
 - **Mark**: the three-wedge plate (protein · carbs · fat), shared by the
-  favicon/PWA icons ([`asset/utils/icon.ts`](../asset/utils/icon.ts)) and the
+  favicon/PWA icons ([`asset/scripts/plate.ts`](../asset/scripts/plate.ts)) and the
   in-app macro donut ([`MenuMacroPlate`](../../domain/menu/components/MacroPlate.vue)).
 
 ## Colour

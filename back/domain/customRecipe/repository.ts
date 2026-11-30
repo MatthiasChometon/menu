@@ -1,27 +1,38 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, count, eq } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../infrastructure/database/token';
-import { CustomRecipeSlot } from './enum';
-import { customRecipe, StoredIngredients } from './schema';
-import { CustomRecipeDraft, CustomRecipeIngredient, CustomRecipeRecord } from './type';
-
-const toStoredIngredients = (ingredients: CustomRecipeIngredient[]): StoredIngredients =>
-  Object.fromEntries(ingredients.map(({ foodId, grams }): [string, number] => [foodId, grams]));
-
-const toIngredientList = (stored: StoredIngredients): CustomRecipeIngredient[] =>
-  Object.entries(stored).map(([foodId, grams]): CustomRecipeIngredient => ({ foodId, grams }));
+import { insertedRow } from '../../infrastructure/database/rows';
+import { insertUnlessFull } from '../user/insert-unless-full';
+import { toRecipe, toStoredIngredients } from './mapper';
+import { customRecipe } from './schema';
+import { CustomRecipeDraft, CustomRecipeRecord } from './type';
 
 @Injectable()
 export class CustomRecipeRepository {
   constructor(@Inject(DATABASE) private readonly database: Database) {}
 
-  async add(userId: string, recipe: CustomRecipeDraft): Promise<CustomRecipeRecord> {
-    const [record] = await this.database
-      .insert(customRecipe)
-      .values({ userId, ...recipe, ingredients: toStoredIngredients(recipe.ingredients) })
-      .returning();
+  // Nothing comes back when the book is already full.
+  async addUnlessFull(
+    userId: string,
+    recipe: CustomRecipeDraft,
+    maxItems: number,
+  ): Promise<CustomRecipeRecord | undefined> {
+    const records = await insertUnlessFull(this.database, {
+      ownerId: userId,
+      maxItems,
+      countOwned: (transaction) =>
+        transaction
+          .select({ total: count() })
+          .from(customRecipe)
+          .where(eq(customRecipe.userId, userId)),
+      insert: (transaction) =>
+        transaction
+          .insert(customRecipe)
+          .values({ userId, ...recipe, ingredients: toStoredIngredients(recipe.ingredients) })
+          .returning(),
+    });
 
-    return this.toRecipe(record);
+    return records === undefined ? undefined : toRecipe(insertedRow(records));
   }
 
   // The owner is part of the condition, not checked afterwards: an id guessed
@@ -38,7 +49,7 @@ export class CustomRecipeRepository {
       .where(and(eq(customRecipe.userId, userId), eq(customRecipe.id, id)))
       .returning();
 
-    return record === undefined ? undefined : this.toRecipe(record);
+    return record === undefined ? undefined : toRecipe(record);
   }
 
   async remove(userId: string, id: string): Promise<boolean> {
@@ -60,29 +71,6 @@ export class CustomRecipeRepository {
       .where(eq(customRecipe.userId, userId))
       .orderBy(customRecipe.createdAt, customRecipe.id);
 
-    return records.map((record): CustomRecipeRecord => this.toRecipe(record));
-  }
-
-  async countByOwner(userId: string): Promise<number> {
-    const [row] = await this.database
-      .select({ total: count() })
-      .from(customRecipe)
-      .where(eq(customRecipe.userId, userId));
-
-    return row?.total ?? 0;
-  }
-
-  // The column is plain text, so the enum is restored explicitly rather than
-  // asserted onto the row.
-  private toRecipe(record: typeof customRecipe.$inferSelect): CustomRecipeRecord {
-    return {
-      id: record.id,
-      name: record.name,
-      slot: CustomRecipeSlot[record.slot as keyof typeof CustomRecipeSlot],
-      ingredients: toIngredientList(record.ingredients),
-      steps: record.steps,
-      prepMinutes: record.prepMinutes,
-      batch: record.batch,
-    };
+    return records.map((record): CustomRecipeRecord => toRecipe(record));
   }
 }

@@ -1,6 +1,6 @@
 import { mockNuxtImport } from '@nuxt/test-utils/runtime';
 import { describe, expect, it, vi } from 'vitest';
-import type { PlannedWeek } from '../../planner/types/planner.type';
+import type { PlannedWeek } from '../../planner/types/week.type';
 
 // The two things this engine reads from the account are stubbed; everything else
 // (recipes, foods, the solver) is the real content, so the test proves the
@@ -82,5 +82,39 @@ describe('useComposedMenu', () => {
     // The week carries its shopping list and a price, like a published menu did.
     expect(menu?.shoppingList.length).toBeGreaterThan(0);
     expect(menu?.totalPrice).toBeGreaterThan(0);
+  });
+
+  it('summarises the week from its days with the same rules as a published week', async () => {
+    state.targets = TARGETS;
+    state.plan = {
+      weekOf: '2026-01-05',
+      days: {
+        monday: { breakfast: 'ricePuddingBanana', lunch: 'teriyakiSalmonBowl' },
+        tuesday: { lunch: 'teriyakiSalmonBowl' },
+      },
+    };
+
+    const menu = await useComposedMenu().menuFor('2026-01-05');
+    if (menu === undefined) throw new Error('the composed week should exist');
+
+    // Each recipe once, however many meals use it.
+    expect(menu.recipes.map((recipe): string => recipe.id).sort()).toEqual([
+      'ricePuddingBanana',
+      'teriyakiSalmonBowl',
+    ]);
+    // The list is the day quantities added up, food by food, and priced.
+    const gramsOf = (id: string): number =>
+      menu.days
+        .flatMap((day) => day.meals.flatMap((meal) => meal.quantities))
+        .filter((quantity): boolean => quantity.food.id === id)
+        .reduce((total, quantity): number => total + quantity.grams, 0);
+    for (const line of menu.shoppingList) {
+      expect(line.grams).toBe(Math.round(gramsOf(line.food.id)));
+    }
+    expect(menu.totalPrice).toBeCloseTo(
+      menu.shoppingList.reduce((total, line): number => total + line.price, 0),
+      6,
+    );
+    expect(menu.totalPrice).toBeGreaterThan(0);
   });
 });

@@ -1,0 +1,5 @@
+mutation ($i: GrocerySlotWindowsInput!) {
+  saveGrocerySlotWindows(input: $i) {
+    weekday
+  }
+}

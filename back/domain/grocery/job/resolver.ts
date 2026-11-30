@@ -1,4 +1,4 @@
-import { NotFoundException, UseGuards } from '@nestjs/common';
+import { ParseUUIDPipe, UseGuards } from '@nestjs/common';
 import { Args, ID, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { CurrentUser } from '../../auth/currentUser/current-user';
 import { AuthGuard } from '../../auth/currentUser/guard';
@@ -7,22 +7,20 @@ import { CurrentDevice } from '../device/current-device';
 import { GroceryDeviceGuard } from '../device/guard';
 import { type AuthenticatedDevice } from '../device/type';
 import { GroceryJobStatus } from '../enum';
-import { CreateGroceryJobInput, GroceryJobEventInput, GroceryJobOutcomeInput } from './input';
-import { GroceryJob, GroceryJobEvent } from './model';
-import { GroceryJobRepository } from './repository';
 import { GroceryService } from '../service';
+import { CreateGroceryJobInput } from './input/create-grocery-job.input';
+import { GroceryJobEventInput } from './input/grocery-job-event.input';
+import { GroceryJobOutcomeInput } from './input/grocery-job-outcome.input';
+import { GroceryJob, GroceryJobEvent } from './model';
 
 @Resolver(() => GroceryJob)
 export class GroceryJobResolver {
-  constructor(
-    private readonly jobs: GroceryJobRepository,
-    private readonly grocery: GroceryService,
-  ) {}
+  constructor(private readonly grocery: GroceryService) {}
 
   @Query(() => [GroceryJob], { description: 'Every run this account has asked for, newest first.' })
   @UseGuards(AuthGuard)
   async myGroceryJobs(@CurrentUser() user: User): Promise<GroceryJob[]> {
-    return this.jobs.listForUser(user.id);
+    return this.grocery.history(user.id);
   }
 
   @Query(() => GroceryJob, {
@@ -32,7 +30,7 @@ export class GroceryJobResolver {
   @UseGuards(AuthGuard)
   async groceryJob(
     @CurrentUser() user: User,
-    @Args('jobId', { type: () => ID }) jobId: string,
+    @Args('jobId', { type: () => ID }, ParseUUIDPipe) jobId: string,
   ): Promise<GroceryJob | undefined> {
     return this.grocery.detail(user.id, jobId);
   }
@@ -56,45 +54,46 @@ export class GroceryJobResolver {
   @UseGuards(GroceryDeviceGuard)
   async claimGroceryJob(
     @CurrentDevice() device: AuthenticatedDevice,
+    @Args(
+      'claimKey',
+      {
+        type: () => ID,
+        nullable: true,
+        description:
+          'Chosen by the browser, one per attempt. Asking again with the same key (a retry after a lost answer) returns the run already taken instead of taking the next one.',
+      },
+      new ParseUUIDPipe({ optional: true }),
+    )
+    claimKey?: string | null,
   ): Promise<GroceryJob | undefined> {
-    return this.grocery.claim(device.userId, device.id);
+    return this.grocery.claim(device.userId, device.id, claimKey ?? undefined);
   }
 
   @Mutation(() => GroceryJobEvent, { description: 'Reports progress on a run being worked on.' })
   @UseGuards(GroceryDeviceGuard)
   async reportGroceryJobEvent(
     @CurrentDevice() device: AuthenticatedDevice,
-    @Args('jobId', { type: () => ID }) jobId: string,
+    @Args('jobId', { type: () => ID }, ParseUUIDPipe) jobId: string,
     @Args('input') input: GroceryJobEventInput,
   ): Promise<GroceryJobEvent> {
-    const event = await this.jobs.appendEvent(jobId, device.id, input);
-    if (event === undefined) {
-      throw new NotFoundException();
-    }
-
-    return event;
+    return this.grocery.reportEvent(jobId, device.id, input);
   }
 
   @Mutation(() => GroceryJob, { description: 'Closes a run, whatever became of it.' })
   @UseGuards(GroceryDeviceGuard)
   async finishGroceryJob(
     @CurrentDevice() device: AuthenticatedDevice,
-    @Args('jobId', { type: () => ID }) jobId: string,
+    @Args('jobId', { type: () => ID }, ParseUUIDPipe) jobId: string,
     @Args('input') input: GroceryJobOutcomeInput,
   ): Promise<GroceryJob> {
-    const job = await this.grocery.close(
+    return this.grocery.close({
       jobId,
-      device.id,
-      device.userId,
-      GroceryJobStatus[input.outcome],
-      input,
-      input.missingFoodIds,
-      input.observations,
-    );
-    if (job === undefined) {
-      throw new NotFoundException();
-    }
-
-    return job;
+      deviceId: device.id,
+      userId: device.userId,
+      status: GroceryJobStatus[input.outcome],
+      report: input,
+      missingFoodIds: input.missingFoodIds,
+      observations: input.observations,
+    });
   }
 }

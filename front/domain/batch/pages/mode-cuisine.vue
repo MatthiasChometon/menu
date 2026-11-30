@@ -1,7 +1,9 @@
 <script setup lang="ts">
-const { selectedMenu: currentMenu, isLoading } = useSelectedWeek();
+const { selectedMenu: currentMenu, isLoading, hasFailed, retry } = useSelectedWeek();
 const { planOf } = useBatchPlan();
 const { nameOf, stepsOf } = useFoodFormat();
+const { loadStepsOf } = useRecipes();
+const { reportError } = useErrorReporting();
 const { t } = useNuxtApp().$i18n;
 const localePath = useLocalePath();
 const { isSupported, isActive, request, release } = useWakeLock();
@@ -9,6 +11,14 @@ const { isSupported, isActive, request, release } = useWakeLock();
 const plan = computed((): BatchPlan | undefined =>
   currentMenu.value === undefined ? undefined : planOf(currentMenu.value),
 );
+
+// The steps are not in the catalogue: the plan's recipes load theirs, one chunk each.
+watchEffect((): void => {
+  for (const task of plan.value?.tasks ?? [])
+    loadStepsOf(task.recipe.id).catch((failure: unknown): void =>
+      reportError('batch:loadSteps', failure),
+    );
+});
 
 const heading = ref<HTMLHeadingElement | null>(null);
 
@@ -21,8 +31,8 @@ onMounted(async (): Promise<void> => {
   heading.value?.focus();
 });
 
-onBeforeUnmount((): void => {
-  if (isActive.value) void release();
+onBeforeUnmount(async (): Promise<void> => {
+  if (isActive.value) await release();
 });
 
 useSeoMeta({ title: (): string => t('batch.kitchenMode.title') });
@@ -64,6 +74,8 @@ useSeoMeta({ title: (): string => t('batch.kitchenMode.title') });
         <USkeleton class="h-48 rounded-2xl" />
         <USkeleton class="h-48 rounded-2xl" />
       </div>
+
+      <MenuWeekLoadFailed v-else-if="hasFailed" class="mt-6" @retry="retry" />
 
       <div
         v-else-if="plan === undefined || plan.tasks.length === 0"

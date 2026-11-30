@@ -1,6 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, count, eq, inArray } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../infrastructure/database/token';
+import { insertedRow } from '../../infrastructure/database/rows';
+import { insertUnlessFull } from '../user/insert-unless-full';
 import { customFood } from './schema';
 import { CustomFoodDraft, CustomFoodRecord } from './type';
 
@@ -8,13 +10,28 @@ import { CustomFoodDraft, CustomFoodRecord } from './type';
 export class CustomFoodRepository {
   constructor(@Inject(DATABASE) private readonly database: Database) {}
 
-  async add(userId: string, food: CustomFoodDraft): Promise<CustomFoodRecord> {
-    const [record] = await this.database
-      .insert(customFood)
-      .values({ userId, ...food })
-      .returning();
+  // Nothing comes back when the pantry is already full.
+  async addUnlessFull(
+    userId: string,
+    food: CustomFoodDraft,
+    maxItems: number,
+  ): Promise<CustomFoodRecord | undefined> {
+    const records = await insertUnlessFull(this.database, {
+      ownerId: userId,
+      maxItems,
+      countOwned: (transaction) =>
+        transaction
+          .select({ total: count() })
+          .from(customFood)
+          .where(eq(customFood.userId, userId)),
+      insert: (transaction) =>
+        transaction
+          .insert(customFood)
+          .values({ userId, ...food })
+          .returning(),
+    });
 
-    return this.toFood(record);
+    return records === undefined ? undefined : this.toFood(insertedRow(records));
   }
 
   // The owner is part of the condition, not checked afterwards: an id guessed
@@ -54,15 +71,6 @@ export class CustomFoodRepository {
       .orderBy(customFood.createdAt, customFood.id);
 
     return records.map((record): CustomFoodRecord => this.toFood(record));
-  }
-
-  async countByOwner(userId: string): Promise<number> {
-    const [row] = await this.database
-      .select({ total: count() })
-      .from(customFood)
-      .where(eq(customFood.userId, userId));
-
-    return row?.total ?? 0;
   }
 
   // What a custom recipe's ingredients are checked against: a recipe may point

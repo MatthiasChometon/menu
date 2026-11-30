@@ -11,30 +11,30 @@ export const useGroceryOrder = (): {
   job: Ref<GroceryJob | undefined>;
   isQueueing: Ref<boolean>;
   isRunning: ComputedRef<boolean>;
-  error: Ref<string | undefined>;
+  hasFailed: Ref<boolean>;
   order: (weekOf: string, needs: { foodId: string; grams: number }[]) => Promise<void>;
   follow: (jobId: string) => void;
   stopFollowing: () => void;
 } => {
   const job = ref<GroceryJob | undefined>();
   const isQueueing = ref(false);
-  const error = ref<string | undefined>();
-  const timer = ref<ReturnType<typeof setInterval> | undefined>();
+  const hasFailed = ref(false);
+  const stopPolling = ref<(() => void) | undefined>();
 
   const isRunning = computed(
     (): boolean => job.value?.status === 'PENDING' || job.value?.status === 'RUNNING',
   );
 
   const stopFollowing = (): void => {
-    if (timer.value !== undefined) {
-      clearInterval(timer.value);
-      timer.value = undefined;
-    }
+    stopPolling.value?.();
+    stopPolling.value = undefined;
   };
 
   const refresh = async (jobId: string): Promise<void> => {
-    const result = await GqlGroceryJob({ jobId }).catch((): undefined => undefined);
-    job.value = result?.groceryJob ?? job.value;
+    // A failed poll is reported by the poller and tried again next round; the
+    // last known state stays on screen meanwhile.
+    const result = await GqlGroceryJob({ jobId });
+    job.value = result.groceryJob ?? job.value;
 
     if (!isRunning.value) {
       stopFollowing();
@@ -43,9 +43,13 @@ export const useGroceryOrder = (): {
 
   const follow = (jobId: string): void => {
     stopFollowing();
-    timer.value = setInterval((): void => {
-      void refresh(jobId);
-    }, POLL_MS);
+    stopPolling.value = pollWithJitter(
+      (): Promise<void> => refresh(jobId),
+      POLL_MS,
+      // A failed poll is already reported by the GraphQL error plugin; the next
+      // round simply tries again.
+      (): void => undefined,
+    );
   };
 
   const order = async (
@@ -53,7 +57,7 @@ export const useGroceryOrder = (): {
     needs: { foodId: string; grams: number }[],
   ): Promise<void> => {
     isQueueing.value = true;
-    error.value = undefined;
+    hasFailed.value = false;
 
     try {
       const result = await GqlCreateGroceryJob({ input: { weekOf, needs } });
@@ -61,7 +65,7 @@ export const useGroceryOrder = (): {
       job.value = { ...result.createGroceryJob, events: [] };
       follow(result.createGroceryJob.id);
     } catch {
-      error.value = 'order.error.queue';
+      hasFailed.value = true;
     } finally {
       isQueueing.value = false;
     }
@@ -69,5 +73,5 @@ export const useGroceryOrder = (): {
 
   onScopeDispose(stopFollowing);
 
-  return { job, isQueueing, isRunning, error, order, follow, stopFollowing };
+  return { job, isQueueing, isRunning, hasFailed, order, follow, stopFollowing };
 };

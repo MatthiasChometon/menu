@@ -1,0 +1,28 @@
+import type { Food } from '../../menu/types/food.type';
+import type { OrderLine } from '../types/order.type';
+
+const round2 = (value: number): number => Math.round(value * 100) / 100;
+
+const priceOf = (food: Food, grams: number): number => round2((food.pricePerKg * grams) / 1000);
+
+// One food's line: what stays after the pantry, rounded up to whole packs or
+// pieces when that is how it is sold, priced on the grammes actually needed.
+export const orderLine = (
+  food: Food,
+  need: number,
+  stock: Record<string, number>,
+  packs: Record<string, number | undefined>,
+): OrderLine | undefined => {
+  const inStock = Math.round(stock[food.id] ?? 0);
+  const needed = Math.max(0, Math.round(need) - inStock);
+  if (needed === 0) return undefined;
+
+  const base = { food, needed, inStock, price: priceOf(food, needed) };
+  const pack = packs[food.id];
+  if (pack !== undefined)
+    return { ...base, quantity: Math.ceil(needed / pack), kind: 'pack', pack };
+  if (food.pieceWeight !== undefined) {
+    return { ...base, quantity: Math.ceil(needed / food.pieceWeight), kind: 'piece' };
+  }
+  return { ...base, quantity: needed, kind: 'weight' };
+};

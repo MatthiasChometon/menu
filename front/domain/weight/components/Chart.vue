@@ -1,101 +1,17 @@
 <script setup lang="ts">
-import type { ChartDomain, ChartPoint, ChartRange } from '../composables/useWeightChart';
-import type { TargetPoint, TrendPoint } from '../composables/useWeightTrend';
+import { CHART_MARGIN } from '../constants';
 
-// Three layers, weakest signal first: the raw weigh-ins (noisy, day to day),
-// the moving average on top of them (what the diary is actually trending
-// towards), and the target corridor behind both (what "on pace" would have
-// looked like from the very first weigh-in).
-const { entries } = useWeightLog();
-const { chronological, movingAverageOf, targetBandOf } = useWeightTrend();
-const { viewBox, scaleXOf, rangeOf, scaleYOf, pathOf, lengthOf, bandPolygonOf } = useWeightChart();
-const { t, locale } = useNuxtApp().$i18n;
-
-const MARGIN_LEFT = 34;
-const MARGIN_TOP = 10;
-const MARGIN_BOTTOM = 22;
-
-const ordered = computed((): WeightEntry[] => chronological(entries.value));
-const hasTrend = computed((): boolean => ordered.value.length >= 2);
-
-const domain = computed((): ChartDomain => {
-  const first = ordered.value[0];
-  const last = ordered.value.at(-1) ?? first;
-
-  return { minDate: first?.date ?? '', maxDate: last?.date ?? '' };
-});
-
-const trend = computed((): TrendPoint[] => movingAverageOf(ordered.value));
-const band = computed((): TargetPoint[] => targetBandOf(ordered.value));
-
-const range = computed((): ChartRange =>
-  rangeOf([
-    ...ordered.value.map((entry): number => entry.kg),
-    ...band.value.flatMap((point): number[] => [point.minKg, point.maxKg]),
-  ]),
-);
-
-const pointOf = (date: string, kg: number): ChartPoint => ({
-  x: scaleXOf(date, domain.value),
-  y: scaleYOf(kg, range.value),
-});
-
-const rawPoints = computed((): ChartPoint[] =>
-  ordered.value.map((entry): ChartPoint => pointOf(entry.date, entry.kg)),
-);
-const trendPoints = computed((): ChartPoint[] =>
-  trend.value.map((point): ChartPoint => pointOf(point.date, point.kg)),
-);
-const bandTop = computed((): ChartPoint[] =>
-  band.value.map((point): ChartPoint => pointOf(point.date, point.maxKg)),
-);
-const bandBottom = computed((): ChartPoint[] =>
-  band.value.map((point): ChartPoint => pointOf(point.date, point.minKg)),
-);
-
-const trendPath = computed((): string => pathOf(trendPoints.value));
-const trendLength = computed((): number => Math.max(1, lengthOf(trendPoints.value)));
-const bandPolygon = computed((): string => bandPolygonOf(bandTop.value, bandBottom.value));
-
-const yTicks = computed((): { y: number; label: string }[] => {
-  const { min, max } = range.value;
-
-  return [max, (min + max) / 2, min].map((kg): { y: number; label: string } => ({
-    y: scaleYOf(kg, range.value),
-    label: kg.toFixed(1),
-  }));
-});
-
-const shortDateOf = (date: string): string =>
-  new Date(`${date}T00:00:00`).toLocaleDateString(locale.value, { day: 'numeric', month: 'short' });
-
-type XTick = { x: number; label: string; anchor: 'start' | 'middle' | 'end' };
-
-// Anchored outward at each end rather than centred on the point: a centred
-// label at x=0 or x=width spills half its width past the frame, which is
-// exactly what clipped the last date before this.
-const xTicks = computed((): XTick[] => {
-  const first = ordered.value[0];
-  const last = ordered.value.at(-1);
-  if (first === undefined || last === undefined) return [];
-  if (first.date === last.date)
-    return [
-      { x: scaleXOf(first.date, domain.value), label: shortDateOf(first.date), anchor: 'middle' },
-    ];
-
-  return [
-    { x: scaleXOf(first.date, domain.value), label: shortDateOf(first.date), anchor: 'start' },
-    { x: scaleXOf(last.date, domain.value), label: shortDateOf(last.date), anchor: 'end' },
-  ];
-});
-
-const chartLabel = computed((): string => {
-  const first = ordered.value[0];
-  const last = ordered.value.at(-1);
-  if (first === undefined || last === undefined) return t('weight.chart.title');
-
-  return `${t('weight.chart.title')} — ${shortDateOf(first.date)} → ${shortDateOf(last.date)}`;
-});
+const {
+  viewBox,
+  hasTrend,
+  rawPoints,
+  trendPath,
+  trendLength,
+  bandPolygon,
+  yTicks,
+  xTicks,
+  chartLabel,
+} = useWeightChartView();
 </script>
 
 <template>
@@ -108,12 +24,12 @@ const chartLabel = computed((): string => {
 
     <template v-else>
       <svg
-        :viewBox="`0 0 ${MARGIN_LEFT + viewBox.width} ${MARGIN_TOP + viewBox.height + MARGIN_BOTTOM}`"
+        :viewBox="`0 0 ${CHART_MARGIN.left + viewBox.width} ${CHART_MARGIN.top + viewBox.height + CHART_MARGIN.bottom}`"
         role="img"
         :aria-label="chartLabel"
         class="w-full"
       >
-        <g :transform="`translate(${MARGIN_LEFT}, ${MARGIN_TOP})`">
+        <g :transform="`translate(${CHART_MARGIN.left}, ${CHART_MARGIN.top})`">
           <line
             v-for="tick in yTicks"
             :key="`grid-${tick.y}`"
@@ -159,8 +75,8 @@ const chartLabel = computed((): string => {
         <text
           v-for="tick in yTicks"
           :key="`y-label-${tick.y}`"
-          :x="MARGIN_LEFT - 6"
-          :y="MARGIN_TOP + tick.y"
+          :x="CHART_MARGIN.left - 6"
+          :y="CHART_MARGIN.top + tick.y"
           text-anchor="end"
           dominant-baseline="middle"
           class="fill-muted tabular-nums"
@@ -172,8 +88,8 @@ const chartLabel = computed((): string => {
         <text
           v-for="tick in xTicks"
           :key="`x-label-${tick.x}`"
-          :x="MARGIN_LEFT + tick.x"
-          :y="MARGIN_TOP + viewBox.height + 16"
+          :x="CHART_MARGIN.left + tick.x"
+          :y="CHART_MARGIN.top + viewBox.height + 16"
           :text-anchor="tick.anchor"
           class="fill-muted"
           font-size="9"

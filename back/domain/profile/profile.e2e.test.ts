@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { startTestApp, type TestApp } from '../../infrastructure/testing/e2e-app';
-import { Goal, StarchQuality, TrainingType } from './enum';
+import { Goal } from './enum/goal';
+import { StarchQuality } from './enum/starch-quality';
+import { TrainingType } from './enum/training-type';
 import { buildMeasurements } from './testing/measurements.builder';
 
 const MEASUREMENTS = buildMeasurements({
@@ -38,7 +40,7 @@ type Targets = { kcal: number; protein: number; fat: number; carbs: number; fibe
 
 let api: TestApp;
 
-const signIn = (): Promise<string> => api.signUp('matthias@example.com', 'a-long-enough-password');
+const signIn = (): Promise<string> => api.signUp('admin@example.com', 'a-long-enough-password');
 
 beforeAll(async (): Promise<void> => {
   api = await startTestApp();

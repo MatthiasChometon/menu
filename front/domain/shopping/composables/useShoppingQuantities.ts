@@ -1,10 +1,14 @@
 import type { Eater } from '../../profile/composables/useHouseholdQuantities';
+import { isEater } from '../guards/shopping.guards';
 
 // The people the week is cooked for, kept on the device. The household is read
 // over the network, and this list is needed in a shop with no signal: without a
 // copy, the quantities would silently fall back to one person exactly where
 // they are read out loud.
-const cachedEaters = (): Ref<Eater[]> => useLocalStorage<Eater[]>('shopping:eaters', []);
+const { storedValue, isArrayOf } = useStoredValue();
+
+const cachedEaters = (): Ref<Eater[]> =>
+  storedValue<Eater[]>('shopping:eaters', [], isArrayOf(isEater));
 
 // What to buy, for everyone who eats it. The recipe page already serves each
 // person their share of the pan; the list has to fill the pan in the first

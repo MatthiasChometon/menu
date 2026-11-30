@@ -1,0 +1,3 @@
+mutation ($i: PushSubscriptionInput!) {
+  subscribeToGroceryPush(input: $i)
+}

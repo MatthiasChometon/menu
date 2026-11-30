@@ -1,0 +1,12 @@
+query ($weekOf: String!) {
+  myWeekPlan(weekOf: $weekOf) {
+    weekOf
+    days {
+      day
+      meals {
+        slot
+        recipeId
+      }
+    }
+  }
+}

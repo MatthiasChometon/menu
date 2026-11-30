@@ -1,0 +1,8 @@
+mutation ($label: String!) {
+  pairGroceryDevice(label: $label) {
+    token
+    device {
+      id
+    }
+  }
+}
