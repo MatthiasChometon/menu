@@ -13,7 +13,7 @@ import { existsSync, readFileSync } from 'node:fs';
 // falls back to an empty manifest and the runtime read carries it.
 export const imagesBase = process.env.NUXT_PUBLIC_IMAGES_BASE ?? 'https://images.menu.mtxlab.xyz';
 
-export type ImageManifest = Record<string, Record<string, string>>;
+type ImageManifest = Record<string, Record<string, string>>;
 export type ImageData = {
   manifest: ImageManifest;
   localImages: Record<string, Record<string, number[]>>;

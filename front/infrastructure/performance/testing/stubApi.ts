@@ -21,7 +21,7 @@ type PublishedMenu = { days: Record<string, Record<string, { recipe: string }>> 
 const publishedMenu = (): PublishedMenu =>
   JSON.parse(
     readFileSync(
-      new URL('../../domain/menu/content/menus/2026-08-03.json', import.meta.url),
+      new URL('../../../domain/menu/content/menus/2026-08-03.json', import.meta.url),
       'utf8',
     ),
   ) as PublishedMenu;

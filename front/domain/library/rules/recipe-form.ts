@@ -48,7 +48,7 @@ export const isStepsValid = (trimmedSteps: string[], maxLength: number): boolean
 export const isPrepMinutesValid = (minutes: number, max: number): boolean =>
   minutes >= 0 && minutes <= max;
 
-export type RecipeFormFields = {
+type RecipeFormFields = {
   name: string;
   slot: CustomRecipeDraft['slot'];
   rows: IngredientRow[];

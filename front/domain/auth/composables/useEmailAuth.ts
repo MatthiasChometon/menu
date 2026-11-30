@@ -1,7 +1,7 @@
 /** What went wrong, in terms the interface can act on rather than status codes
  *  scattered through templates. `unverified` is the one worth telling apart:
  *  it is the only failure the reader can fix from here, with a new link. */
-export type AuthFailure = 'credentials' | 'taken' | 'unverified' | 'unknown';
+type AuthFailure = 'credentials' | 'taken' | 'unverified' | 'unknown';
 
 export const useEmailAuth = (): {
   credentials: { email: string; password: string };

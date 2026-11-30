@@ -4,7 +4,7 @@ export type FeaturedSlot = { index: number; isCurrent: boolean };
 
 // The last slot whose window has already opened: with the day's meals kept in
 // their natural order, that slot is the one running right now.
-export const lastStartedIndex = (meals: Meal[], minutes: number): number | undefined => {
+const lastStartedIndex = (meals: Meal[], minutes: number): number | undefined => {
   let result: number | undefined;
   meals.forEach((meal, index): void => {
     if (SLOT_START_MINUTES[meal.slot] <= minutes) result = index;

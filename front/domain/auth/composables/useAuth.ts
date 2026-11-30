@@ -1,6 +1,6 @@
 import type { MeQuery } from '#gql';
 
-export type SignedInUser = MeQuery['me'];
+type SignedInUser = MeQuery['me'];
 
 export const useAuth = (): {
   user: Ref<SignedInUser | undefined>;

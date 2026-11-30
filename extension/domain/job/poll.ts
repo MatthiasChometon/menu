@@ -1,5 +1,5 @@
 export const POLL_ALARM = 'menu-poll';
-export const POLL_MINUTES = 5;
+const POLL_MINUTES = 5;
 
 // Browsers installed together would claim in step, so each run starts a little
 // after its alarm. The alarm itself stays one periodic alarm: it cannot be lost
@@ -24,7 +24,7 @@ export const ensurePollAlarm = async (alarms: Alarms): Promise<void> => {
   await alarms.create(POLL_ALARM, { periodInMinutes: POLL_MINUTES, delayInMinutes: 1 });
 };
 
-export type PollDependencies = {
+type PollDependencies = {
   runOnce: () => Promise<void>;
   onError: (error: unknown) => void;
   /** Injected so a test does not wait. */

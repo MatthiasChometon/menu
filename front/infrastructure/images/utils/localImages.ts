@@ -93,7 +93,7 @@ export const localSourceOf = (
   };
 };
 
-export type PreloadLink = {
+type PreloadLink = {
   rel: 'preload';
   as: 'image';
   href: string;

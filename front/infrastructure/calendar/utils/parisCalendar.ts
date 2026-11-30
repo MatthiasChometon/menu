@@ -20,7 +20,7 @@ const PARIS_CLOCK = new Intl.DateTimeFormat('en-GB', {
 
 export const utcMidnightOf = (day: string): number => Date.parse(`${day}T00:00:00Z`);
 
-export const parisDayOf = (instant: Date): string => PARIS_DAY.format(instant);
+const parisDayOf = (instant: Date): string => PARIS_DAY.format(instant);
 
 /** Minutes elapsed since midnight on the Paris clock, whatever the zone of the device. */
 export const parisMinutesOf = (instant: Date): number => {

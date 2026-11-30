@@ -1,4 +1,4 @@
-export type NavigationEntry = {
+type NavigationEntry = {
   to: string;
   label: string;
   icon: string;

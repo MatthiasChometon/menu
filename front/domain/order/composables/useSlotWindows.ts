@@ -1,4 +1,4 @@
-export type SlotWindow = { weekday: number; startMinute: number; endMinute: number };
+type SlotWindow = { weekday: number; startMinute: number; endMinute: number };
 
 export const useSlotWindows = (): {
   windows: Ref<SlotWindow[]>;

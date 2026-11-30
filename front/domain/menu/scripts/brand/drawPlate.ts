@@ -1,7 +1,7 @@
 import type { SKRSContext2D } from '@napi-rs/canvas';
 import { PLATE_PALETTE, plateWedges } from './plate';
 
-export type PlateGeometry = {
+type PlateGeometry = {
   centerX: number;
   centerY: number;
   plateRadius: number;

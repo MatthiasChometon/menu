@@ -1,4 +1,4 @@
-export type SaveStateInput = {
+type SaveStateInput = {
   isSignedIn: boolean;
   failed: boolean;
   isDirty: boolean;
