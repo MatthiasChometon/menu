@@ -2,7 +2,7 @@ import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises } from '@vue/test-utils';
 import MonthlyRecapCard from './MonthlyRecapCard.vue';
-import type { WeekAdherence } from '../../menu/composables/useAdherence';
+import type { WeekAdherence } from '../../menu/types/adherence.type';
 import type { WeightEntry } from '../../weight/types/weight.type';
 
 const { state, card, refresh, dismissFailure } = vi.hoisted(() => ({
