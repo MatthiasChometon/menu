@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { CoachAdvice, CoachStatus } from '../composables/useWeightCoach';
+import { COACH_BADGE_CLASSES, COACH_ICONS } from '../constants';
 
 // The verdict on its own card, apart from the chart: it is the one line
 // somebody actually acts on, and a card says so more plainly than an
@@ -59,20 +60,6 @@ const descriptions = computed((): Record<CoachStatus, string> => ({
   tooFast: t('weight.coach.tooFast.description'),
 }));
 
-const icons: Record<CoachStatus, string> = {
-  notEnoughData: 'i-lucide-hourglass',
-  tooSlow: 'i-lucide-battery-low',
-  onTrack: 'i-lucide-check',
-  tooFast: 'i-lucide-gauge',
-};
-
-const badgeClasses: Record<CoachStatus, string> = {
-  notEnoughData: 'bg-elevated text-dimmed',
-  tooSlow: 'bg-warning/15 text-warning',
-  onTrack: 'bg-primary/15 text-primary',
-  tooFast: 'bg-warning/15 text-warning',
-};
-
 // Signed, so a glance says "gaining" or "losing" without reading the digits.
 const rateLabel = computed((): string | undefined => {
   const rate = advice.value.weeklyRateKg;
@@ -87,9 +74,9 @@ const rateLabel = computed((): string | undefined => {
     <div class="flex items-start gap-3">
       <span
         class="flex size-10 shrink-0 items-center justify-center rounded-full"
-        :class="badgeClasses[advice.status]"
+        :class="COACH_BADGE_CLASSES[advice.status]"
       >
-        <UIcon :name="icons[advice.status]" class="size-5" aria-hidden="true" />
+        <UIcon :name="COACH_ICONS[advice.status]" class="size-5" aria-hidden="true" />
       </span>
 
       <div class="min-w-0">

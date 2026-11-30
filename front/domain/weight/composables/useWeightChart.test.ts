@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+const entry = (date: string, kg: number): WeightEntry => ({ id: date, date, kg });
+
 describe('useWeightChart', () => {
   it('places the first date of the domain at the left edge', () => {
     const { scaleXOf } = useWeightChart();
@@ -90,5 +92,67 @@ describe('useWeightChart', () => {
     ];
 
     expect(bandPolygonOf(top, bottom)).toBe('0.0,0.0 10.0,0.0 10.0,10.0 0.0,10.0');
+  });
+});
+
+describe('useWeightChart geometry helpers', () => {
+  it('takes the domain from the first and last weigh-in', () => {
+    const { domainOf } = useWeightChart();
+
+    expect(domainOf([entry('2026-08-01', 80), entry('2026-08-08', 81)])).toEqual({
+      minDate: '2026-08-01',
+      maxDate: '2026-08-08',
+    });
+  });
+
+  it('has an empty domain with no weigh-in', () => {
+    const { domainOf } = useWeightChart();
+
+    expect(domainOf([])).toEqual({ minDate: '', maxDate: '' });
+  });
+
+  it('places a point from its date and its weight', () => {
+    const { pointOf, scaleXOf, scaleYOf } = useWeightChart();
+    const domain = { minDate: '2026-08-01', maxDate: '2026-08-08' };
+    const range = { min: 79, max: 82 };
+
+    expect(pointOf('2026-08-05', 80, domain, range)).toEqual({
+      x: scaleXOf('2026-08-05', domain),
+      y: scaleYOf(80, range),
+    });
+  });
+
+  it('labels the top, the middle and the bottom of the range', () => {
+    const { yTicksOf } = useWeightChart();
+
+    expect(yTicksOf({ min: 78, max: 82 }).map((tick) => tick.label)).toEqual([
+      '82.0',
+      '80.0',
+      '78.0',
+    ]);
+  });
+
+  it('anchors the date labels outward at each end', () => {
+    const { xTicksOf } = useWeightChart();
+    const ordered = [entry('2026-08-01', 80), entry('2026-08-08', 81)];
+    const domain = { minDate: '2026-08-01', maxDate: '2026-08-08' };
+
+    expect(xTicksOf(ordered, domain, (date) => date).map((tick) => tick.anchor)).toEqual([
+      'start',
+      'end',
+    ]);
+  });
+
+  it('centres the one label of a single-day diary', () => {
+    const { xTicksOf } = useWeightChart();
+    const domain = { minDate: '2026-08-01', maxDate: '2026-08-01' };
+
+    expect(xTicksOf([entry('2026-08-01', 80)], domain, (date) => date)).toHaveLength(1);
+  });
+
+  it('has no date label with no weigh-in', () => {
+    const { xTicksOf } = useWeightChart();
+
+    expect(xTicksOf([], { minDate: '', maxDate: '' }, (date) => date)).toEqual([]);
   });
 });

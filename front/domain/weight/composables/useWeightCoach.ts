@@ -1,4 +1,5 @@
 import type { WeightEntry } from '../types/weight.type';
+import { chronological } from '../rules/chronological';
 
 export type CoachStatus = 'notEnoughData' | 'tooSlow' | 'onTrack' | 'tooFast';
 
@@ -14,9 +15,6 @@ export type CoachAdvice = {
 const RECENT_WINDOW_DAYS = 21;
 const INCREASE_KCAL = 150;
 const DECREASE_KCAL = -100;
-
-const chronological = (entries: WeightEntry[]): WeightEntry[] =>
-  [...entries].sort((a, b): number => a.date.localeCompare(b.date));
 
 // The verdict is the point of the whole feature: honest, and useless without
 // enough data — kept pure and tested on its own so a wrong verdict can never
