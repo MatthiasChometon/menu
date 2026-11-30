@@ -1,11 +1,9 @@
 <script setup lang="ts">
-import type { DropdownMenuItem } from '@nuxt/ui';
-
-const { locale, locales, setLocale, t } = useNuxtApp().$i18n;
 const localePath = useLocalePath();
+const { t } = useNuxtApp().$i18n;
 const colorMode = useColorMode();
 const { entries, isCurrent } = useNavigation();
-const { user, signOut } = useAuth();
+const { languageItems, currentLocale } = useHeaderMenus();
 const { profile } = useProfile();
 const { goalLabelOf } = useProfileSummary();
 
@@ -15,66 +13,6 @@ const { goalLabelOf } = useProfileSummary();
 const tagline = computed((): string =>
   profile.value === undefined ? t('menu.tagline') : goalLabelOf(profile.value),
 );
-
-// Initials, because nothing else identifies the account at a glance and the
-// name is not always there — a Google account without one still has an address.
-const initials = computed((): string => {
-  const source = user.value?.name ?? user.value?.email ?? '';
-  const words = source.split(/[\s@.]+/).filter(Boolean);
-  return words
-    .slice(0, 2)
-    .map((word): string => word.charAt(0).toUpperCase())
-    .join('');
-});
-
-const languageItems = computed((): { label: string; value: string }[] =>
-  locales.value.map((entry): { label: string; value: string } => ({
-    label: entry.name ?? entry.code,
-    value: entry.code,
-  })),
-);
-
-const { reportError } = useErrorReporting();
-
-const currentLocale = computed({
-  get: (): string => locale.value,
-  set: (value: string): void => {
-    const match = locales.value.find((entry): boolean => entry.code === value);
-    if (match === undefined) return;
-    setLocale(match.code).catch((failure: unknown): void => reportError('menu:setLocale', failure));
-  },
-});
-
-const { open: openBugReport } = useBugReport();
-const { open: openImprovement } = useImprovement();
-const { isAdmin } = useAdmin();
-
-// The profile is not a standing tab any more: reached from the avatar, where an
-// account's own settings belong. Built here rather than in the template so the
-// admin entries can simply not exist for everybody else.
-const accountItems = computed((): DropdownMenuItem[][] => [
-  [{ label: user.value?.name ?? user.value?.email ?? '', type: 'label' as const }],
-  [{ label: t('profile.nav'), icon: 'i-lucide-user-round', to: localePath('/profil') }],
-  [
-    { label: t('improvement.open'), icon: 'i-lucide-lightbulb', onSelect: openImprovement },
-    { label: t('bugReport.open'), icon: 'i-lucide-bug', onSelect: openBugReport },
-    ...(isAdmin.value
-      ? [
-          {
-            label: t('bugReport.admin.title'),
-            icon: 'i-lucide-list-checks',
-            to: localePath('/signalements'),
-          },
-          {
-            label: t('improvement.admin.title'),
-            icon: 'i-lucide-sparkles',
-            to: localePath('/ameliorations'),
-          },
-        ]
-      : []),
-  ],
-  [{ label: t('auth.signOut'), icon: 'i-lucide-log-out', onSelect: signOut }],
-]);
 
 const isDark = computed({
   get: (): boolean => colorMode.value === 'dark',
@@ -177,43 +115,7 @@ const displayPreferencesOpened = useOpenedOnce(isDisplayPreferencesOpen);
 
         <!-- Being signed in was invisible: the only way to find out was to open
              the profile page and see whether it asked you to sign in. -->
-        <ClientOnly>
-          <LazyUDropdownMenu v-if="user !== undefined" :items="accountItems">
-            <UiPlainButton
-              variant="ghost"
-              color="neutral"
-              size="sm"
-              class="size-9 justify-center p-0"
-              :aria-label="$t('auth.account')"
-            >
-              <LazyUAvatar
-                :alt="user.name ?? user.email"
-                :text="initials"
-                size="sm"
-                :ui="{ root: 'bg-primary/15 text-primary font-bold' }"
-              />
-            </UiPlainButton>
-          </LazyUDropdownMenu>
-          <!-- Signed out, the way back in: the profile moved into the avatar
-               menu, which does not exist until you are signed in, so without
-               this a signed-out reader had no visible door to sign-in at all.
-               It leads to the profile page, which is where the sign-in form
-               lives. -->
-          <UiPlainButton
-            v-else
-            :to="localePath('/profil')"
-            color="primary"
-            variant="soft"
-            size="sm"
-            class="font-semibold"
-          >
-            <UIcon name="i-lucide-log-in" class="size-4 shrink-0" />
-            {{ $t('auth.signIn') }}
-          </UiPlainButton>
-          <template #fallback>
-            <span class="block size-9 animate-pulse rounded-full bg-elevated" />
-          </template>
-        </ClientOnly>
+        <MenuAccountMenu />
       </div>
     </div>
   </header>

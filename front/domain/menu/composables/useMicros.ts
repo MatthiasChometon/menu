@@ -1,37 +1,4 @@
-const MICRO_KEYS: readonly MicroKey[] = [
-  'omega3',
-  'vitaminD',
-  'iron',
-  'zinc',
-  'magnesium',
-  'calcium',
-  'potassium',
-  'vitaminC',
-];
-
-// Daily targets from the profile: what a 7-day-a-week lifter actually needs,
-// not the general population floor.
-const DAILY_TARGETS: Micros = {
-  iron: 11,
-  zinc: 15,
-  magnesium: 450,
-  calcium: 1200,
-  potassium: 4000,
-  vitaminC: 150,
-  vitaminD: 50,
-  omega3: 2,
-};
-
-const UNITS: Record<MicroKey, string> = {
-  iron: 'mg',
-  zinc: 'mg',
-  magnesium: 'mg',
-  calcium: 'mg',
-  potassium: 'mg',
-  vitaminC: 'mg',
-  vitaminD: 'µg',
-  omega3: 'g',
-};
+import { DAILY_TARGETS, MICRO_KEYS, UNITS } from '../constants/micros';
 
 const emptyMicros = (): Micros => ({
   iron: 0,

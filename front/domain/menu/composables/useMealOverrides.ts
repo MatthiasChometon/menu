@@ -1,9 +1,7 @@
+import { isOverrideKind } from '../guards/overrides.guards';
+import { mealKey } from '../rules/meal-key';
+
 const { storedValue, isRecordOf } = useStoredValue();
-
-const isOverrideKind = (value: unknown): value is MealOverrideKind =>
-  value === 'eatingOut' || value === 'cheatMeal';
-
-const mealKey = (day: DayKey, slot: MealSlot): string => `${day}:${slot}`;
 
 // One store per week, like the cooking diary: an override belongs to a
 // specific plan, and switching weeks must never carry "eating out tonight"

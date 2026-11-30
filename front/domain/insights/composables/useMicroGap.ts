@@ -1,3 +1,4 @@
+import { MICRO_KEYS } from '../../menu/constants/micros';
 import type { Day, Food, FoodQuantity, Menu, MicroKey } from '../../menu/types/menu.type';
 
 export type MicroGap = {
@@ -5,17 +6,6 @@ export type MicroGap = {
   averagePercentOfTarget: number;
   suggestion: Food | undefined;
 };
-
-const MICRO_KEYS: readonly MicroKey[] = [
-  'omega3',
-  'vitaminD',
-  'iron',
-  'zinc',
-  'magnesium',
-  'calcium',
-  'potassium',
-  'vitaminC',
-];
 
 // Below this, a day is not merely light on a nutrient — the week as a whole
 // keeps missing it, which is worth naming rather than leaving buried in eight

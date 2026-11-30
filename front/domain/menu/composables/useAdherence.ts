@@ -1,26 +1,9 @@
-export type WeekAdherence = {
-  weekOf: string;
-  eatenCount: number;
-  totalCount: number;
-  /** Share of planned meals actually eaten, 0 to 1. */
-  rate: number;
-};
-
-const HISTORY_LENGTH = 4;
+import type { WeekAdherence } from '../types/adherence.type';
+import { HISTORY_LENGTH } from '../constants/adherence';
+import { isWeekAdherence } from '../guards/adherence.guards';
+import { withWeek } from '../rules/with-week';
 
 const { storedValue, isArrayOf } = useStoredValue();
-
-const isWeekAdherence = (value: unknown): value is WeekAdherence =>
-  typeof value === 'object' &&
-  value !== null &&
-  'weekOf' in value &&
-  typeof value.weekOf === 'string' &&
-  'eatenCount' in value &&
-  typeof value.eatenCount === 'number' &&
-  'totalCount' in value &&
-  typeof value.totalCount === 'number' &&
-  'rate' in value &&
-  typeof value.rate === 'number';
 
 let historyStore: Ref<WeekAdherence[]> | undefined;
 
@@ -43,11 +26,6 @@ const historyOf = (): Ref<WeekAdherence[]> => {
   );
   return historyStore;
 };
-
-const withWeek = (history: WeekAdherence[], entry: WeekAdherence): WeekAdherence[] =>
-  [...history.filter((week): boolean => week.weekOf !== entry.weekOf), entry].sort(
-    (left, right): number => left.weekOf.localeCompare(right.weekOf),
-  );
 
 // How well a week planned turned into meals actually eaten: the ring on the
 // home page, plus a short trend behind it so progress — or the lack of it —

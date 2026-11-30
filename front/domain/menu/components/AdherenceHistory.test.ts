@@ -2,7 +2,7 @@ import { renderSuspended } from '@nuxt/test-utils/runtime';
 import { screen } from '@testing-library/vue';
 import { beforeEach, describe, expect, it } from 'vitest';
 import AdherenceHistory from './AdherenceHistory.vue';
-import type { WeekAdherence } from '../composables/useAdherence';
+import type { WeekAdherence } from '../types/adherence.type';
 
 const weekWith = (overrides: Partial<WeekAdherence>): WeekAdherence => ({
   weekOf: '2026-08-03',

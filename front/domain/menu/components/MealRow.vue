@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import type { DropdownMenuItem } from '@nuxt/ui';
-
 const {
   meal,
   dayKey,
@@ -13,116 +11,24 @@ const {
 }>();
 
 const { imageOf } = useRecipes();
-const { nameOf, round } = useFoodFormat();
-const { selectedWeek } = useSelectedWeek();
+const { nameOf } = useFoodFormat();
 const localePath = useLocalePath();
-const { t } = useNuxtApp().$i18n;
-const { dayLabel, mealLabel, mealTimeLabel } = useMenuLabels();
+const { mealLabel, mealTimeLabel } = useMenuLabels();
 
-const { statusOf, isEaten, toggleEaten } = useCookingLog(selectedWeek);
-const { setEatingOut, setCheatMeal, clearOverride } = useMealOverrides(selectedWeek);
 const {
-  hasLeftover,
-  markLeftover,
-  clearLeftover,
+  isReduced,
+  eaten,
+  isReady,
+  isExcluded,
+  menuItems,
+  toggleEaten,
   useLeftoverHere,
   declineLeftover,
-  clearDecision,
-  assignedOriginOf,
-  assignedTargetOf,
-  assignLeftover,
-  clearAssignment,
-} = useLeftovers(selectedWeek);
-
-const isReduced = computed((): boolean => meal.portionRatio < 0.85);
-
-const eaten = computed((): boolean => isEaten(dayKey, meal.slot));
-
-// Ready means the pot exists: the dish was cooked, so this meal is a matter of
-// opening the fridge rather than starting a recipe.
-const isReady = computed((): boolean => statusOf(meal.recipe.id) === 'done');
-
-const isExcluded = computed((): boolean => meal.flex.excludedAs !== undefined);
-
-// A leftover standing here can come from the plain next-day nudge or from a
-// slot chosen on purpose; stopping it means undoing whichever one it was.
-const stopLeftover = (): void => {
-  if (assignedOriginOf(dayKey, meal.slot) !== undefined) clearAssignment(dayKey, meal.slot);
-  else clearDecision(dayKey, meal.slot);
-};
-
-const leftoverItem = computed((): DropdownMenuItem =>
-  meal.flex.isLeftover
-    ? {
-        label: t('menu.flex.leftover.stop'),
-        icon: 'i-lucide-rotate-ccw',
-        onSelect: stopLeftover,
-      }
-    : hasLeftover(dayKey, meal.slot)
-      ? {
-          label: t('menu.flex.leftover.cancel'),
-          icon: 'i-lucide-package-x',
-          onSelect: (): void => clearLeftover(dayKey, meal.slot),
-        }
-      : {
-          label: t('menu.flex.leftover.mark'),
-          icon: 'i-lucide-package',
-          onSelect: (): void => markLeftover(dayKey, meal.slot),
-        },
+} = useMealRow(
+  (): FlexedMeal => meal,
+  (): DayKey => dayKey,
+  (): DayKey[] => leftoverTargets,
 );
-
-// This dish's own leftovers, sent to a slot picked on purpose: already
-// reserved somewhere, offered to cancel; otherwise offered to every
-// compatible slot still ahead of it.
-const leftoverAssignmentItems = computed((): DropdownMenuItem[] => {
-  const reservedFor = assignedTargetOf(dayKey, meal.slot);
-  if (reservedFor !== undefined) {
-    return [
-      {
-        label: `${t('menu.flex.leftover.reservedFor')} ${dayLabel(reservedFor.day)}`,
-        icon: 'i-lucide-package-check',
-        onSelect: (): void => clearAssignment(reservedFor.day, reservedFor.slot),
-      },
-    ];
-  }
-
-  return leftoverTargets.map((targetDay): DropdownMenuItem => ({
-    label: `${t('menu.flex.leftover.keepFor')} ${dayLabel(targetDay)}`,
-    icon: 'i-lucide-package-plus',
-    onSelect: (): void => assignLeftover(dayKey, meal.slot, targetDay, meal.slot),
-  }));
-});
-
-const menuItems = computed((): DropdownMenuItem[][] => {
-  if (isExcluded.value) {
-    return [
-      [
-        {
-          label: t('menu.flex.override.undo'),
-          icon: 'i-lucide-rotate-ccw',
-          onSelect: (): void => clearOverride(dayKey, meal.slot),
-        },
-      ],
-    ];
-  }
-
-  return [
-    [
-      {
-        label: t('menu.flex.override.eatingOut'),
-        icon: 'i-lucide-utensils-crossed',
-        onSelect: (): void => setEatingOut(dayKey, meal.slot),
-      },
-      {
-        label: t('menu.flex.override.cheatMeal'),
-        icon: 'i-lucide-cookie',
-        onSelect: (): void => setCheatMeal(dayKey, meal.slot),
-      },
-    ],
-    [leftoverItem.value],
-    ...(leftoverAssignmentItems.value.length > 0 ? [leftoverAssignmentItems.value] : []),
-  ];
-});
 </script>
 
 <template>
@@ -152,36 +58,12 @@ const menuItems = computed((): DropdownMenuItem[][] => {
           <p class="truncate font-medium" :class="(eaten || isExcluded) && 'line-through'">
             {{ nameOf(meal.recipe) }}
           </p>
-          <p class="flex flex-wrap items-center gap-x-2 text-xs text-muted">
-            <span class="tabular-nums">
-              {{ round(meal.macros.kcal) }} {{ $t('menu.unit.kcal') }}
-            </span>
-            <span class="text-dimmed">·</span>
-            <span class="tabular-nums">
-              {{ round(meal.macros.protein) }} {{ $t('menu.unit.gram') }}
-              {{ $t('menu.macroShort.protein') }}
-            </span>
-            <UiPlainBadge v-if="isReduced" color="neutral">
-              {{ $t('menu.portionReduced') }}
-            </UiPlainBadge>
-            <!-- Only worth saying before the meal is eaten: afterwards the fridge
-                 no longer holds this portion. -->
-            <UiPlainBadge v-if="isReady && !eaten" color="primary">
-              {{ $t('cooking.inTheFridge') }}
-            </UiPlainBadge>
-            <UiPlainBadge v-if="meal.flex.excludedAs === 'eatingOut'" color="neutral">
-              {{ $t('menu.flex.override.eatingOutBadge') }}
-            </UiPlainBadge>
-            <UiPlainBadge v-if="meal.flex.excludedAs === 'cheatMeal'" color="warning">
-              {{ $t('menu.flex.override.cheatMealBadge') }}
-            </UiPlainBadge>
-            <UiPlainBadge v-if="meal.flex.isLeftover" color="primary">
-              {{ $t('menu.flex.leftover.badge') }}
-            </UiPlainBadge>
-            <UiPlainBadge v-if="meal.flex.isSwapped" color="neutral">
-              {{ $t('menu.flex.swap.badge') }}
-            </UiPlainBadge>
-          </p>
+          <MenuMealRowFacts
+            :meal="meal"
+            :eaten="eaten"
+            :is-ready="isReady"
+            :is-reduced="isReduced"
+          />
         </div>
       </NuxtLink>
 
@@ -206,33 +88,11 @@ const menuItems = computed((): DropdownMenuItem[][] => {
 
     <!-- A pot from yesterday, offered rather than imposed: the plan for this
          slot stands until the reader actually picks the leftovers instead. -->
-    <div
+    <MenuMealRowSuggestion
       v-if="meal.flex.suggestedLeftover !== undefined"
-      class="mx-2 flex flex-wrap items-center gap-2 rounded-xl bg-primary/10 px-3 py-2 text-xs"
-    >
-      <UIcon name="i-lucide-utensils" class="size-4 shrink-0 text-primary" />
-      <span class="flex-1 text-muted">
-        {{ $t('menu.flex.leftover.suggestion') }}
-        <span class="font-medium text-default">{{
-          nameOf(meal.flex.suggestedLeftover.recipe)
-        }}</span>
-      </span>
-      <UiPlainButton
-        size="xs"
-        color="primary"
-        variant="soft"
-        @click="useLeftoverHere(dayKey, meal.slot)"
-      >
-        {{ $t('menu.flex.leftover.accept') }}
-      </UiPlainButton>
-      <UiPlainButton
-        size="xs"
-        color="neutral"
-        variant="ghost"
-        @click="declineLeftover(dayKey, meal.slot)"
-      >
-        {{ $t('menu.flex.leftover.decline') }}
-      </UiPlainButton>
-    </div>
+      :suggested="meal.flex.suggestedLeftover"
+      @accept="useLeftoverHere(dayKey, meal.slot)"
+      @decline="declineLeftover(dayKey, meal.slot)"
+    />
   </div>
 </template>

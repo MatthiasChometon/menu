@@ -1,7 +1,7 @@
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ProgressionTable from './ProgressionTable.vue';
-import type { WeekAdherence } from '../../menu/composables/useAdherence';
+import type { WeekAdherence } from '../../menu/types/adherence.type';
 import type { WeightEntry } from '../../weight/types/weight.type';
 
 const { state, refresh } = vi.hoisted(() => ({

@@ -1,5 +1,5 @@
 declare module 'virtual:recipe-catalog' {
-  const catalog: Record<string, import('../composables/useCatalogBuilder').RawRecipe>;
+  const catalog: Record<string, import('./raw-catalog.type').RawRecipe>;
   export default catalog;
 }
 
