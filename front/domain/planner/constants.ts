@@ -194,3 +194,28 @@ export const HOUSEHOLD_TOLERANCE = 8;
 
 // Past two, a list stops being read and starts being skipped.
 export const MOST_GAPS_WORTH_NAMING = 2;
+
+// --- The composer page ------------------------------------------------------
+
+// How long the save button says "saved". Long enough to be noticed while looking
+// down at a phone, short enough not to hide the button's real purpose.
+export const JUST_SAVED_MS = 2500;
+
+// --- The preferences panel --------------------------------------------------
+
+// Only the savoury dishes come in fish, meat and vegetable, the same three kinds
+// the picker itself filters by.
+export const AVOIDABLE_KINDS: readonly DishKind[] = ['fish', 'meat', 'veggie'];
+
+// A short, sensible spread rather than a free number field: a limit nobody
+// asked for is easier to reach for as a chip than to type out.
+export const PREP_PRESETS: readonly number[] = [15, 20, 30, 45];
+export const REPEAT_PRESETS: readonly number[] = [2, 3, 4];
+export const WINDOW_PRESETS: readonly number[] = [2, 3, 4, 6];
+
+// --- The dish picker --------------------------------------------------------
+
+// Only the savoury dishes are numerous enough to need narrowing, and only they
+// come in fish, meat and vegetable. Offering the same chips on a list of skyr
+// bowls would be noise.
+export const DISH_FILTERS: readonly DishFilter[] = ['all', 'fish', 'meat', 'veggie', 'quick'];

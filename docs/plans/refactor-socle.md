@@ -83,6 +83,7 @@ Status per lot: `impl` implementer PR open · `review` LGTM · `ci` green · `ok
 - [ ] M16 — impl · review · ci · ok · merged (back done in the PR on `refactor/socle-testing`; front part deferred until PR #23 (M15 front) is merged, see the journal)
 - [ ] M12 — impl · review · ci · ok · merged; also from M14: mail and push sends retried with an idempotency key, or recorded as not needed (duplicate acceptable); also (maintainer decision 2026-11-26): no personal first name left in test fixtures or design docs (`front/**/*.test.ts` household and ingredient fixtures, `docs/conception-courses.md`), neutral names instead
 - [ ] F1 — front `domain/planner` split, one file = one responsibility (PR on `refactor/socle-split-f1`, not merged)
+- [ ] F2 — front `domain/planner` components and page split (PR on `refactor/socle-split-f2`, not merged)
 - [ ] Final PR `refactor/socle` → `main` opened, left for the maintainer
 
 ## Performance lot (M15) — load tests and time budgets that fail
@@ -809,3 +810,10 @@ simulated LCP, so the -150 KB gz target is out of reach without dropping Nuxt UI
 - The two enum tables that need `#gql/default` live in `week-plan.constants.ts`, apart from the generic constants, so the entry chunk does not pull the generated module. Load order, dynamic imports and staging are untouched.
 - Deferred (trivial extraction only or not worth a split): `usePlannerSelection`, `usePlannerSpread`, `usePlannerSwaps`, `usePlannerGeneration`, `usePlannerLabels`, the types declared inside `usePlanner.ts`; components and pages are lot F2.
 - Checked: `usePlanner.test.ts` and the existing tests unchanged; one test added per extracted rule that had none.
+
+### 2026-11-30 - Split F2, front `domain/planner` components and page
+
+- Done (DOM, classes, order, texts and i18n keys unchanged): `pages/composer.vue` 346 -> 138 lines (script 148 -> 22): the page logic (`saveAndView`, saved-at label, `saveState`, `canLeaveStep`, `missing`, `enterWeek`, `onNext`, the three watchers) is in `usePlannerPage.ts`, the floor rule in `rules/missing-picks.ts`, `JUST_SAVED_MS` in `constants.ts`; the page draws `TargetsAlert`, `StepPickers`, `WeekTitle`, `WeekActions` and `ActionBar`. `DishPicker.vue` 313 -> 104: filters, matches, ranking after paint, marks, preview and limits in `useDishPicker.ts`; `DishFilters`, `DishCounter`, `DishCard` as components; the chip list is `DISH_FILTERS` in `constants.ts`. `DayPlanner.vue` 221 -> 139: the macro question and its swaps in `useDayFixes.ts`, `DayMacroGaps` and `DayFixes` as components, the gap labels in `rules/gap-label.ts`. `PreferencesPanel.vue`: `KINDS` (now `AVOIDABLE_KINDS`) and the three preset tables moved to `constants.ts`.
+- Perf: every new component is imported the way the inline code was (synchronous, auto-imported); the pickers keep `LazyPlannerDishPicker` with `hydrate-on-interaction`, the household balance keeps `hydrate-on-visible`; `useMountedStaged`, dynamic imports and chunking untouched. Sub-components take props and emit events, and only the composables that already ran in the page or the picker run there, so `usePlanner()` is not called more often than before.
+- Checked: `nuxt typecheck` (only the known `useApi` and `pruneCss` errors), eslint and prettier on `domain/planner`, vitest `domain/planner` (23 files, 157 tests); one test added per new rule (`missing-picks`, `gap-label`).
+- Deferred: `StepBar`, `DishDetail`, `AutoCompose`, `HouseholdBalance`, `BalanceGauge` (nothing mixed to extract trivially); `enterWeek` stays duplicated in `StepBar.vue` (the same three lines as in `usePlannerPage.ts`), sharing it needs a change in `StepBar.vue` beyond an import line.
