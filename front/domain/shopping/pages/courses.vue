@@ -1,111 +1,36 @@
 <script setup lang="ts">
-const { selectedWeek, selectedMenu: currentMenu, isLoading, hasFailed, retry } = useSelectedWeek();
-const { groupsOf } = useShoppingGroups();
-const { eaters, isLoading: isLoadingEaters, isUnscaled, linesFor } = useShoppingQuantities();
 const { t } = useNuxtApp().$i18n;
 const localePath = useLocalePath();
-const isMounted = useMountedStaged();
-
-const { pickedIds, toggle, clear } = useShoppingCart(selectedWeek);
 const { user } = useAuth();
-
-// A slot standing in for a reused pot buys nothing new: the list has to read
-// what actually needs shopping for, not the plan as first written.
-const { shoppingMenu } = useFlexedWeek(currentMenu);
-
-// Scaled for everyone who eats it before being grouped: the aisles and the
-// totals both have to speak of the same basket.
-const householdMenu = computed((): Menu | undefined =>
-  shoppingMenu.value === undefined
-    ? undefined
-    : { ...shoppingMenu.value, shoppingList: linesFor(shoppingMenu.value) },
-);
-
-const groups = computed((): ShoppingGroup[] =>
-  householdMenu.value === undefined ? [] : groupsOf(householdMenu.value),
-);
-
-const freshSeasonings = computed((): Seasoning[] => currentMenu.value?.freshSeasonings ?? []);
-
-// What is already at home steps out of the active list, the total and the
-// count below — the shelf keeps it, out of the way but one tap from coming back.
 const {
-  toggle: togglePantry,
+  selectedWeek,
+  currentMenu,
+  isLoading,
+  hasFailed,
+  retry,
+  isMounted,
+  eaters,
+  isLoadingEaters,
+  isUnscaled,
   activeGroups,
   activeSeasonings,
   pantryEntries,
-} = useShoppingPantry(groups, freshSeasonings);
-
-const activeIds = computed((): string[] => [
-  ...activeGroups.value.flatMap((group): string[] =>
-    group.lines.map((line): string => line.food.id),
-  ),
-  ...activeSeasonings.value.map((seasoning): string => seasoning.id),
-]);
-
-// The aromatics count towards the progress too: the basket is not done while
-// the garlic is still on the shelf. What is already in the pantry does not.
-const totalLines = computed((): number => activeIds.value.length);
-
-// Ticks only apply once mounted: the prerendered HTML knows nothing about
-// localStorage, and rendering them server-side would break hydration.
-const visiblePickedIds = computed((): string[] => (isMounted.value ? pickedIds.value : []));
-const visiblePickedCount = computed(
-  (): number => visiblePickedIds.value.filter((id): boolean => activeIds.value.includes(id)).length,
-);
-
-// The sections (one per aisle, then the seasonings and the pantry) are drawn one per task once the
-// list is ready, so no single task carries the whole list; the skeleton holds the place until the
-// last one is in, which keeps the swap a single, stable one.
-const { stage } = useStagedReveal();
-const isListReady = computed((): boolean => isMounted.value && !isLoadingEaters.value);
-const revealedSections = ref(0);
-const isListShown = ref(false);
-const isSectionShown = (position: number): boolean =>
-  isListShown.value || revealedSections.value > position;
-watch(
+  togglePantry,
+  toggle,
+  totalLines,
+  visiblePickedIds,
+  visiblePickedCount,
+  isComplete,
   isListReady,
-  (ready): void => {
-    if (!ready) return;
-    const sectionCount = activeGroups.value.length + 2;
-    for (let section = 0; section < sectionCount; section += 1) {
-      stage((): void => {
-        revealedSections.value += 1;
-        isListShown.value = revealedSections.value >= sectionCount;
-      });
-    }
-  },
-  { immediate: true },
-);
-
-const isComplete = computed(
-  (): boolean => totalLines.value > 0 && visiblePickedCount.value === totalLines.value,
-);
-
-// What is left to buy, priced: the pantry has already been subtracted from
-// every group above, so summing them back up is the whole story.
-const remainingTotal = computed((): number =>
-  activeGroups.value.reduce((total, group): number => total + group.price, 0),
-);
-
-// The whole basket the menu expects to cost, before the pantry takes anything
-// out: the honest figure to set a receipt for the week against, since a receipt
-// covers what was actually bought, shelf staples and all.
-const estimatedTotal = computed((): number =>
-  groups.value.reduce((total, group): number => total + group.price, 0),
-);
-
-const { isSharing, shareList } = useShoppingShare();
-const shareCurrentList = async (): Promise<void> => {
-  await shareList({ groups: activeGroups.value, seasonings: activeSeasonings.value });
-};
-
-const isResetOpen = ref(false);
-
-const confirmReset = (): void => {
-  clear();
-  isResetOpen.value = false;
-};
+  isListShown,
+  isSectionShown,
+  remainingTotal,
+  estimatedTotal,
+  isSharing,
+  shareCurrentList,
+  isResetOpen,
+  confirmReset,
+} = useShoppingPage();
 
 useSeoMeta({ title: (): string => t('shopping.title') });
 </script>
@@ -135,14 +60,7 @@ useSeoMeta({ title: (): string => t('shopping.title') });
 
     <MenuWeekLoadFailed v-else-if="hasFailed" @retry="retry" />
 
-    <div
-      v-else-if="currentMenu === undefined"
-      class="flex flex-col items-center gap-3 py-20 text-center"
-    >
-      <UIcon name="i-lucide-shopping-basket" class="size-12 text-dimmed" />
-      <h1 class="text-xl font-bold">{{ $t('shopping.empty.title') }}</h1>
-      <p class="max-w-sm text-muted">{{ $t('shopping.empty.hint') }}</p>
-    </div>
+    <ShoppingEmptyState v-else-if="currentMenu === undefined" />
 
     <template v-else>
       <header class="rise">
@@ -158,53 +76,14 @@ useSeoMeta({ title: (): string => t('shopping.title') });
         <MenuWeekPicker class="mt-3" />
       </header>
 
-      <div
-        class="rise sticky top-[4.25rem] z-30 mt-4 rounded-2xl border border-default bg-default/90 p-4 backdrop-blur-lg"
-        style="animation-delay: 60ms"
-      >
-        <div class="flex items-center justify-between gap-4">
-          <div class="min-w-0">
-            <p class="text-sm tabular-nums text-muted">
-              {{ visiblePickedCount }} / {{ totalLines }} {{ $t('shopping.progress') }}
-            </p>
-            <p class="text-xl font-black tabular-nums">
-              {{ Math.round(remainingTotal) }} €
-              <span class="text-xs font-medium text-dimmed">{{ $t('shopping.total') }}</span>
-            </p>
-          </div>
-          <div class="flex shrink-0 items-center gap-1">
-            <UButton
-              v-if="totalLines > 0"
-              icon="i-lucide-share-2"
-              variant="ghost"
-              color="neutral"
-              size="sm"
-              :loading="isSharing"
-              @click="shareCurrentList"
-            >
-              {{ $t('shopping.share.button') }}
-            </UButton>
-            <UButton
-              v-if="visiblePickedCount > 0"
-              icon="i-lucide-rotate-ccw"
-              variant="ghost"
-              color="neutral"
-              size="sm"
-              @click="isResetOpen = true"
-            >
-              {{ $t('shopping.reset') }}
-            </UButton>
-          </div>
-        </div>
-        <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-elevated">
-          <div
-            class="h-full rounded-full bg-primary transition-[width] duration-500 ease-out"
-            :style="{
-              width: `${totalLines === 0 ? 0 : (visiblePickedCount / totalLines) * 100}%`,
-            }"
-          />
-        </div>
-      </div>
+      <ShoppingSummaryBar
+        :picked-count="visiblePickedCount"
+        :total-lines="totalLines"
+        :remaining-total="remainingTotal"
+        :is-sharing="isSharing"
+        @share="shareCurrentList"
+        @reset="isResetOpen = true"
+      />
 
       <!-- What the week really cost, against what the menu estimated. Signed-in
            only and client-side, since the amount lives in this browser. -->
@@ -224,25 +103,11 @@ useSeoMeta({ title: (): string => t('shopping.title') });
         :description="$t('shopping.doneHint')"
       />
 
-      <USkeleton v-if="!isMounted || isLoadingEaters" class="mt-3 h-5 w-56" />
-      <!-- The household never came back — no signal at the back of a shop is
-           the usual reason. The list is still the menu's, so it is worth
-           reading; what it is not is weighed for this household, and that has
-           to be said rather than left to be discovered at the till. -->
-      <p v-else-if="isUnscaled" class="mt-3 flex items-center gap-1.5 text-sm text-warning">
-        <UIcon name="i-lucide-wifi-off" class="size-4 shrink-0" />
-        {{ $t('shopping.unscaled') }}
-      </p>
-      <p v-else-if="eaters.length > 0" class="mt-3 text-sm text-muted">
-        {{ $t('shopping.forHousehold') }}
-        <span class="font-semibold">
-          {{
-            eaters.length > 1
-              ? `${eaters.length} ${$t('shopping.people')}`
-              : $t('shopping.onePerson')
-          }}
-        </span>
-      </p>
+      <ShoppingHouseholdNote
+        :is-pending="!isMounted || isLoadingEaters"
+        :is-unscaled="isUnscaled"
+        :eater-count="eaters.length"
+      />
 
       <!-- Also before mount: the prerendered HTML knows nothing of the
            household, so it lists the menu's own grammes. Rendering them and
@@ -280,21 +145,7 @@ useSeoMeta({ title: (): string => t('shopping.title') });
         />
       </div>
 
-      <UModal v-model:open="isResetOpen" :title="$t('shopping.resetTitle')">
-        <template #body>
-          <p class="text-muted">{{ $t('shopping.resetHint') }}</p>
-        </template>
-        <template #footer>
-          <div class="flex justify-end gap-2">
-            <UButton variant="ghost" color="neutral" @click="isResetOpen = false">
-              {{ $t('shopping.cancel') }}
-            </UButton>
-            <UButton color="error" class="text-white" @click="confirmReset">
-              {{ $t('shopping.confirm') }}
-            </UButton>
-          </div>
-        </template>
-      </UModal>
+      <ShoppingResetDialog v-model="isResetOpen" @confirm="confirmReset" />
     </template>
   </div>
 </template>
