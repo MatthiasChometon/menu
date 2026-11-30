@@ -1,14 +1,13 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, type Mock } from 'vitest';
 import type { MeasurementsInput } from '#gql';
 
-const actions = (): {
-  add: ReturnType<typeof vi.fn>;
-  update: ReturnType<typeof vi.fn>;
-  remove: ReturnType<typeof vi.fn>;
-} => ({
-  add: vi.fn().mockResolvedValue(undefined),
-  update: vi.fn().mockResolvedValue(undefined),
-  remove: vi.fn().mockResolvedValue(undefined),
+type Editor = Parameters<typeof useHouseholdEditor>[0];
+type Actions = { [Key in keyof Editor]: Mock<Editor[Key]> };
+
+const actions = (): Actions => ({
+  add: vi.fn<Editor['add']>().mockResolvedValue(undefined),
+  update: vi.fn<Editor['update']>().mockResolvedValue(undefined),
+  remove: vi.fn<Editor['remove']>().mockResolvedValue(undefined),
 });
 
 const answers = { age: 30 } as MeasurementsInput;
