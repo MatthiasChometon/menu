@@ -1,87 +1,18 @@
 <script setup lang="ts">
-import type { MonthlyCardData } from '../composables/useMonthlyRecapCard';
-import type { MonthlyRecap } from '../composables/useMonthlyRecap';
-import type { Menu } from '../../menu/types/menu.type';
-
-const { history, hasFailed: hasHistoryFailed, dismissFailure } = useAdherence(undefined);
-const { entries, hasFailed: hasEntriesFailed, refresh: refreshEntries } = useWeightLog();
-const { menuOf } = useMenu();
-const { recapOf } = useMonthlyRecap();
-const { draw, downloadOrFail, shareOrFail, canShareFiles } = useMonthlyRecapCard();
-const { nameOf } = useFoodFormat();
-const localePath = useLocalePath();
-
 const canvasRef = useTemplateRef<HTMLCanvasElement>('canvas');
-const colorMode = useColorMode();
-const { t, locale } = useNuxtApp().$i18n;
-const isSharing = ref(false);
-
-// A card that could not be drawn or turned into an image is said out loud: a
-// button that does nothing reads as a broken page.
-const { hasFailed, run } = useAttempt('insights.recap.export');
-
-const eatenCountOf = (weekOf: string, menu: Menu, recipeId: string): number =>
-  useCookingLog(weekOf).eatenCountOf(menu, recipeId);
-
-const recap = computed((): MonthlyRecap | undefined =>
-  recapOf(history.value, entries.value, menuOf, eatenCountOf),
-);
-
-const weightValueOf = (current: MonthlyRecap): string =>
-  current.weightGainedKg === undefined
-    ? '—'
-    : `${current.weightGainedKg > 0 ? '+' : ''}${current.weightGainedKg.toFixed(1)} kg`;
-
-const budgetValueOf = (current: MonthlyRecap): string =>
-  current.averageBudget === undefined ? '—' : `${Math.round(current.averageBudget)} €`;
-
-const dataOf = (current: MonthlyRecap): MonthlyCardData => ({
-  wordmark: t('menu.brand'),
-  title: t('insights.recap.cardTitle'),
-  weightLabel: t('insights.recap.weight'),
-  weightValue: weightValueOf(current),
-  adherenceLabel: t('insights.recap.adherence'),
-  adherenceValue: `${Math.round(current.averageAdherenceRate * 100)}%`,
-  budgetLabel: t('insights.recap.budget'),
-  budgetValue: budgetValueOf(current),
-  dishesLabel: t('insights.recap.dishes'),
-  dishNames: current.favoriteDishes.map((recipe): string => nameOf(recipe)),
-  footer: t('insights.recap.footer'),
-});
-
-const drawCard = async (): Promise<void> => {
-  if (canvasRef.value === null || recap.value === undefined) return;
-  await draw(canvasRef.value, dataOf(recap.value));
-};
-
-const redraw = (): Promise<void> => run(drawCard);
-
-onMounted(redraw);
-watch([(): string => colorMode.value, locale, recap], redraw);
-
-// The day the file is saved, on the Paris calendar: the UTC day would name a
-// card made after midnight in Paris with yesterday's date.
-const filename = (): string => `menu-bilan-${startOf(new Date())}.png`;
-
-const onDownload = (): Promise<void> =>
-  run(async (): Promise<void> => {
-    if (canvasRef.value === null) return;
-    await drawCard();
-    await downloadOrFail(canvasRef.value, filename());
-  });
-
-const onShare = async (): Promise<void> => {
-  isSharing.value = true;
-  try {
-    await run(async (): Promise<void> => {
-      if (canvasRef.value === null) return;
-      await drawCard();
-      await shareOrFail(canvasRef.value, filename());
-    });
-  } finally {
-    isSharing.value = false;
-  }
-};
+const localePath = useLocalePath();
+const {
+  recap,
+  hasEntriesFailed,
+  hasHistoryFailed,
+  refreshEntries,
+  dismissFailure,
+  hasFailed,
+  isSharing,
+  canShareFiles,
+  onDownload,
+  onShare,
+} = useMonthlyRecapCardView(canvasRef);
 </script>
 
 <template>
