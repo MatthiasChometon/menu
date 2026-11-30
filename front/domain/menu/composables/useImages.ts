@@ -1,8 +1,13 @@
-// The manifest file may carry more than the photograph maps (a version, say):
-// only the maps below are read, so anything else is dropped on the way in.
-const imageKinds = ['recipe', 'food', 'equipment'] as const;
-type ImageKind = (typeof imageKinds)[number];
-type Manifest = Partial<Record<ImageKind, Record<string, string>>>;
+import {
+  imageKinds,
+  useImageData,
+  type ImageKind,
+  type Manifest,
+} from '../../../infrastructure/images/composables/useImageData';
+import {
+  localFallbackOf,
+  type LocalImages,
+} from '../../../infrastructure/images/utils/localImages';
 
 const isFileMap = (value: unknown): value is Record<string, string> =>
   typeof value === 'object' &&
@@ -33,11 +38,8 @@ const manifestFrom = (raw: unknown): Manifest | undefined => {
 //
 // Nothing here touches the Nuxt context until a function is CALLED. useImages()
 // itself must stay inert: useRecipes() invokes it while its module is being
-// evaluated, long before any component exists, and reading the config there
-// fails the whole prerender.
-const state = (): Ref<Manifest> =>
-  useState<Manifest>('images:manifest', (): Manifest => useRuntimeConfig().public.imageManifest);
-
+// evaluated, long before any component exists, and reading the state there
+// fails the whole prerender. See useImageData for what the page carries.
 const host = (): string => String(useRuntimeConfig().public.imagesBase).replace(/\/+$/, '');
 
 export const useImages = (): {
@@ -45,15 +47,22 @@ export const useImages = (): {
   foodImage: (id: string) => string | undefined;
   equipmentImage: (id: string) => string | undefined;
   everyImage: () => string[];
+  localImages: () => LocalImages;
+  load: () => Promise<void>;
   refresh: () => Promise<void>;
 } => {
+  const data = useImageData();
   const urlOf = (kind: ImageKind, id: string): string | undefined => {
-    const file = state().value[kind]?.[id];
+    const found = data.lookUp(kind, id);
 
     // Absent from the manifest means no photograph exists — the caller shows a
     // pictogram. Building a URL anyway would trade a clean fallback for a 404
     // and a flash of broken image.
-    return file === undefined ? undefined : `${host()}/${kind}/${file}`;
+    if (found === undefined) return undefined;
+
+    // Served by the site itself when the build localised it, from the host otherwise (a photo
+    // added since the build).
+    return localFallbackOf(kind, found.file, found.local) ?? `${host()}/${kind}/${found.file}`;
   };
 
   return {
@@ -63,14 +72,21 @@ export const useImages = (): {
     // Every photograph the manifest knows about. Only the background warm-up
     // needs this: pages ask for one picture at a time, by identifier.
     everyImage: (): string[] => {
-      const manifest = state().value;
+      const { manifest, localImages } = data.known();
       const base = host();
 
       return imageKinds.flatMap((kind): string[] =>
-        Object.values(manifest[kind] ?? {}).map((file): string => `${base}/${kind}/${file}`),
+        Object.values(manifest[kind] ?? {}).map(
+          (file): string => localFallbackOf(kind, file, localImages) ?? `${base}/${kind}/${file}`,
+        ),
       );
     },
+    // The sizes of the photographs the site serves itself: what Thumb and the preloads read.
+    localImages: (): LocalImages => data.localImages(),
+    load: data.load,
     refresh: async (): Promise<void> => {
+      await data.load();
+
       // A static file on the image host, not the API: useApi (and its auth and
       // error plumbing) has nothing to add here, and a failure just keeps the
       // baked-in manifest.
@@ -78,7 +94,7 @@ export const useImages = (): {
         (): undefined => undefined,
       );
       const fresh = manifestFrom(raw);
-      if (fresh !== undefined) state().value = fresh;
+      if (fresh !== undefined) data.replaceManifest(fresh);
     },
   };
 };
