@@ -1,6 +1,6 @@
 import { mockNuxtImport } from '@nuxt/test-utils/runtime';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { PlannerPreferences } from './usePlannerPreferences';
+import type { PlannerPreferences } from '../types/preferences.type';
 import type { Recipe, RecipeSlot } from '~~/domain/menu/types/menu.type';
 
 const noPreferences = (): PlannerPreferences => ({

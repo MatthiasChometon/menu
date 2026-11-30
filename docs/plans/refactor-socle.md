@@ -82,6 +82,7 @@ Status per lot: `impl` implementer PR open · `review` LGTM · `ci` green · `ok
 - [ ] M15 — impl · review · ci · ok · merged (after M13; before M12)
 - [ ] M16 — impl · review · ci · ok · merged (back done in the PR on `refactor/socle-testing`; front part deferred until PR #23 (M15 front) is merged, see the journal)
 - [ ] M12 — impl · review · ci · ok · merged; also from M14: mail and push sends retried with an idempotency key, or recorded as not needed (duplicate acceptable); also (maintainer decision 2026-11-26): no personal first name left in test fixtures or design docs (`front/**/*.test.ts` household and ingredient fixtures, `docs/conception-courses.md`), neutral names instead
+- [ ] F1 — front `domain/planner` split, one file = one responsibility (PR on `refactor/socle-split-f1`, not merged)
 - [ ] Final PR `refactor/socle` → `main` opened, left for the maintainer
 
 ## Performance lot (M15) — load tests and time budgets that fail
@@ -801,3 +802,10 @@ simulated LCP, so the -150 KB gz target is out of reach without dropping Nuxt UI
 - Push 2 (45345de) lighthouse green, TBT medians `/` 172, `/composer` 195, `/courses` 142, LCP 2183/2195/2184. But `timings` failed: week (account) CLS 0.19 and batch cooking warm feedback 108-117 ms. The staged flag in AdherenceCard, ExampleBanner, DayCard, useNextWeek and useProfile draws account-dependent blocks after the first paint. Reverted there; kept in the pages (`/`, `/composer`, `/courses`).
 - Push 3 (9d0f9fa): `timings` green, but lighthouse TBT back to 243/218/228 (min-max 187-391 on `/courses`), so the gain of push 2 came from the staged flag in the blocks that were reverted. Suspect for the CLS: the past-day collapse in DayCard.
 - Push 4 (1ab2fe4): staged flag restored in AdherenceCard, useNextWeek and useProfile; DayCard and ExampleBanner stay immediate. All checks green; lighthouse TBT medians 191/191/88 (`/`, `/composer`, `/courses`), LCP about 2185 ms. The margin under the 200 limit is thin on `/` and `/composer`; next levers if it flakes: stage the floating buttons one per task, split the DayCard render with reserved heights, trim the entry-chunk evaluation.
+
+### 2026-11-30 - Split F1, front `domain/planner`
+
+- Done: `useMacroSolver` keeps only the composable; the constants moved to `constants.ts`, the types to `types/macro-solver.type.ts`, the pure maths to `rules/` (`linear-system`, `macro-group`, `macro-scale`, `macro-levers`, `vegetable-fibre`). `usePlannerDays` is an orchestrator over `usePlannerDayState`, `usePlannerMeals`, `usePlannerLocks`, `usePlannerEdits` (same return type). Scoring, history, saving, week, preferences and the week-plan store lost their constants, guards, mappers and rules to `constants.ts`, `guards/`, `rules/` and `mapper.ts`. `types/planner.type.ts` is split into `week`, `dish`, `swap`, `balance`, `save` types.
+- The two enum tables that need `#gql/default` live in `week-plan.constants.ts`, apart from the generic constants, so the entry chunk does not pull the generated module. Load order, dynamic imports and staging are untouched.
+- Deferred (trivial extraction only or not worth a split): `usePlannerSelection`, `usePlannerSpread`, `usePlannerSwaps`, `usePlannerGeneration`, `usePlannerLabels`, the types declared inside `usePlanner.ts`; components and pages are lot F2.
+- Checked: `usePlanner.test.ts` and the existing tests unchanged; one test added per extracted rule that had none.

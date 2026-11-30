@@ -1,4 +1,4 @@
-import { daysFrom } from '../../planner/composables/usePlannerWeek';
+import { daysFrom } from '../../planner/rules/window';
 import type { Day, FoodQuantity, Macros, Menu } from '../types/menu.type';
 
 // Turns a week somebody composed into the same Menu shape the rest of the app

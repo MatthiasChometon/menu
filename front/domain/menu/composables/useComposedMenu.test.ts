@@ -1,6 +1,6 @@
 import { mockNuxtImport } from '@nuxt/test-utils/runtime';
 import { describe, expect, it, vi } from 'vitest';
-import type { PlannedWeek } from '../../planner/types/planner.type';
+import type { PlannedWeek } from '../../planner/types/week.type';
 
 // The two things this engine reads from the account are stubbed; everything else
 // (recipes, foods, the solver) is the real content, so the test proves the

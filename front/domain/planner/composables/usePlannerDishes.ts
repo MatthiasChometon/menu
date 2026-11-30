@@ -1,20 +1,5 @@
-import { isEligible } from './usePlannerPreferences';
-
-// What a dish is built around, worked out from its ingredients rather than
-// declared in the content: nobody should have to tag ninety-six recipes by hand
-// for a filter, and the answer is already in the shopping list.
-const FISH = ['salmon', 'cod', 'shrimp', 'tunaTin', 'mackerelTin', 'sardinesTin'];
-const MEAT = ['chickenBreast', 'turkeyBreast', 'leanBeef', 'porkTenderloin', 'ham'];
-
-// Which recipes a group offers. Recipes keep their content tag (a dish is still
-// a 'postWorkout' or a 'snack' in the file), but the snack group pools both:
-// the reader picks afternoon en-cas from one list, no post-training framing.
-const GROUP_RECIPE_SLOTS: Record<RecipeSlot, readonly RecipeSlot[]> = {
-  main: ['main'],
-  breakfast: ['breakfast'],
-  postWorkout: ['postWorkout'],
-  snack: ['snack', 'postWorkout'],
-};
+import { DISH_KIND_FOODS, GROUP_RECIPE_SLOTS } from '../constants';
+import { isEligible } from '../rules/preferences';
 
 type UsePlannerDishes = {
   kindOf: (recipe: Recipe) => DishKind;
@@ -32,8 +17,8 @@ export const usePlannerDishes = (): UsePlannerDishes => {
 
   const kindOf = (recipe: Recipe): DishKind => {
     const ids = Object.keys(recipe.ingredients);
-    if (ids.some((id): boolean => FISH.includes(id))) return 'fish';
-    if (ids.some((id): boolean => MEAT.includes(id))) return 'meat';
+    if (ids.some((id): boolean => DISH_KIND_FOODS.fish.includes(id))) return 'fish';
+    if (ids.some((id): boolean => DISH_KIND_FOODS.meat.includes(id))) return 'meat';
     return 'veggie';
   };
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { MAX_LENGTH, MIN_LENGTH } from '../composables/usePlannerWeek';
+import { WINDOW } from '../constants';
 
 const { week, weeks, length, isReady, go, canGo, labelOf, dateOf } = usePlannerWeek();
 
@@ -13,9 +13,9 @@ const { t } = useNuxtApp().$i18n;
 // days are stored by weekday.
 const lengthOptions = computed((): { label: string; value: number }[] =>
   Array.from(
-    { length: MAX_LENGTH - MIN_LENGTH + 1 },
+    { length: WINDOW.maxLength - WINDOW.minLength + 1 },
     (_, offset): { label: string; value: number } => {
-      const days = MIN_LENGTH + offset;
+      const days = WINDOW.minLength + offset;
       return { label: `${days} ${t('planner.weekChoice.days')}`, value: days };
     },
   ),

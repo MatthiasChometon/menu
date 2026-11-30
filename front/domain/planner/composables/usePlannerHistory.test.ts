@@ -1,11 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import {
-  DEFAULT_VARIETY_WINDOW_WEEKS,
-  repeatPenaltyOf,
-  weeksAgoOf,
-  withEntryUpserted,
-  type ComposedWeekEntry,
-} from './usePlannerHistory';
+import { DEFAULT_VARIETY_WINDOW_WEEKS } from '../constants';
+import { withEntryUpserted } from '../rules/history-entries';
+import { repeatPenaltyOf, weeksAgoOf } from '../rules/repeat-penalty';
+import type { ComposedWeekEntry } from '../types/history.type';
 
 const entry = (
   weekOf: string,
