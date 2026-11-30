@@ -86,6 +86,7 @@ Status per lot: `impl` implementer PR open · `review` LGTM · `ci` green · `ok
 - [ ] F2 — front `domain/planner` components and page split (PR on `refactor/socle-split-f2`, not merged)
 - [ ] F3 — front `domain/menu` split, one file = one responsibility (PR on `refactor/socle-split-f3`, not merged)
 - [ ] F4 — front canvas cards and sharing split (PR on `refactor/socle-split-f4`, not merged)
+- [ ] F5 — front library, recipe and shopping split (PR on `refactor/socle-split-f5`, not merged)
 - [ ] Final PR `refactor/socle` → `main` opened, left for the maintainer
 
 ## Performance lot (M15) — load tests and time budgets that fail
@@ -836,3 +837,11 @@ simulated LCP, so the -150 KB gz target is out of reach without dropping Nuxt UI
 - Perf: every extracted module is reached only from the lazily loaded cards (dynamic imports and `defineAsyncComponent` untouched); no drawing module is imported by an entry-chunk file.
 - Tests: a recording 2D context (`infrastructure/ui/testing/recordingContext.ts`) checks every drawing function call by call; one test per extracted rule, plus `useCardRedraw` and `useCardExport`.
 - Deferred: `weekShare/components/Dialog.vue` (its `isSharing` plus `run` pair duplicates the monthly card's; sharing it means a third composable for six lines); `useMicroGap`, `useMonthlyRecap`, `useProgressionTable`, `useBudgetEfficiency` (outside this lot).
+
+### 2026-11-30 - Split F5, front library, recipe and shopping
+
+- Done (DOM, classes, order, texts and i18n keys unchanged): library `RecipeFormDialog.vue` 313 -> 95 lines (logic in `useRecipeForm.ts`, rules in `rules/recipe-form.ts`, the ingredient and step fieldsets in `IngredientRowsEditor.vue` and `StepsEditor.vue`, each with a `defineModel`); `FoodFormDialog.vue` script reduced to `useFoodForm.ts` plus `rules/food-form.ts`. Recipe page `[id].vue` logic in `useRecipePage.ts` with `NotFound`, `Hero` and `IngredientsSection`; `StepList.vue` in `useStepList.ts`, `rules/step-list.ts` and `StepItem.vue`; `useRecipeNotes` text rules in `rules/note-text.ts`. Shopping `courses.vue` 300 lines -> template of sub-components (`SummaryBar`, `HouseholdNote`, `ResetDialog`, `EmptyState`) over `useShoppingPage.ts`, `useShoppingReveal.ts` and `rules/basket.ts`; the guards duplicated in four composables now come from `guards/shopping.guards.ts`.
+- Perf: sub-components are static auto-imports like the inline markup they replace; the top-level `await loadStepsOf` stays in the recipe page, composables are called after it; no extracted composable pulls `#gql`; composables are still reached through auto-imports so existing `mockNuxtImport` mocks apply.
+- Tests: one per extracted rule and guard (`recipe-form`, `food-form`, `note-text`, `step-list`, `basket`, `shopping.guards`), plus `useStepList` and `useShoppingReveal`.
+- Checked: `nuxt typecheck` (only the known `useApi` and `pruneCss` errors), eslint and prettier on the touched files; the new tests pass locally. The icon-rendering component tests fail in this worktree with `setCustomIconsLoader is not defined` (also on untouched ones such as `Item.test.ts`), so they are left to CI.
+- Deferred: `MyFoodsPanel`, `RecipeCard`, `recettes.vue`, `useRecipeCatalog`, `IngredientList`, `useRecipeSteps`, `useStepDuration`, `MicroHighlights`, `SeasoningAisle`, `SpendCard` (not trivial); `useRecipeForm`, `useFoodForm`, `useRecipePage` and `useShoppingPage` have no dedicated test yet, they are covered by the dialog and page tests.
