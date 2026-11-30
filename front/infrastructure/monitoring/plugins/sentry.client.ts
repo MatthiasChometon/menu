@@ -16,7 +16,6 @@ export default defineNuxtPlugin((nuxtApp): void => {
   configureSentry({
     app: nuxtApp.vueApp,
     dsn: address,
-    environment: 'production',
     // Errors only. Tracing on a static site that talks to one API would buy
     // numbers nobody reads, at the price of a request per page view.
     tracesSampleRate: 0,
