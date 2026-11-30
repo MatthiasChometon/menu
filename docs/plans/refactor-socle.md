@@ -85,6 +85,7 @@ Status per lot: `impl` implementer PR open · `review` LGTM · `ci` green · `ok
 - [ ] F1 — front `domain/planner` split, one file = one responsibility (PR on `refactor/socle-split-f1`, not merged)
 - [ ] F2 — front `domain/planner` components and page split (PR on `refactor/socle-split-f2`, not merged)
 - [ ] F3 — front `domain/menu` split, one file = one responsibility (PR on `refactor/socle-split-f3`, not merged)
+- [ ] F4 — front canvas cards and sharing split (PR on `refactor/socle-split-f4`, not merged)
 - [ ] Final PR `refactor/socle` → `main` opened, left for the maintainer
 
 ## Performance lot (M15) — load tests and time budgets that fail
@@ -826,3 +827,12 @@ simulated LCP, so the -150 KB gz target is out of reach without dropping Nuxt UI
 - Perf: new sub-components are imported the way the inline code was (synchronous, auto-imported); `useMountedStaged`, dynamic imports, hydrate-on-* and chunking untouched; no extracted composable pulls `#gql`. `useCatalogBuilder`, `useMenuBuilder`, `useNutrition` and `useTarget` stay free of Vue and Nuxt calls (`scriptSafe.test.ts`).
 - Checked: `nuxt typecheck` (only the known `useApi` and `pruneCss` errors), eslint and prettier on the touched files; one test added per extracted rule, guard or composable that had none. Local vitest `domain/menu` + `domain/insights`: 200 tests pass; the 34 failures are all `setCustomIconsLoader is not defined` raised by the icon runtime in this worktree (junction to another checkout), reproduced unchanged on the base, so the icon-rendering component tests are left to CI.
 - Deferred (trivial extraction only or not worth a split): `MacroBar`, `MacroPlate`, `pages/index.vue`, `useNextWeek`, `useWeekStatus`; `types/menu.type.ts`, `warmImages.client.ts`, `scripts/**` and `useImages.ts` are lot F7.
+
+### 2026-11-30 - Split F4, front canvas cards and sharing
+
+- Done (canvas output, DOM, classes, texts and i18n keys unchanged; same coordinates, colours and order of drawing calls): `infrastructure/ui/composables/useCardCanvas.ts` 159 -> 11 lines, now only the facade; the drawing is in `infrastructure/ui/canvas/` (`draw.ts` frame and footer, `export.ts` download and share, `palette.ts`, `fonts.ts`, `constants.ts`). `useCardRedraw.ts` and `useCardExport.ts` (next to `useCardCanvas`) hold what both cards had in common: redraw on mount, colour mode, language and a named source, and save or share from a fresh drawing.
+- Done (insights): `useMonthlyRecapCard.ts` 140 -> 33 lines, the four draw functions in `drawing/` and their numbers in `drawing/constants.ts`, `MonthlyCardData` in `types/`; `MonthlyRecapCard.vue` script 85 -> 15 lines, its logic in `useMonthlyRecapCardView.ts` (a new composable: `useMonthlyRecapCard` stays the draw facade the component tests mock), value formatting in `rules/monthly-card-values.ts`.
+- Done (weekShare): `useWeekShareCard.ts` 194 -> 35 lines, `drawing/` (`header`, `donut`, `macro-rows`, `stat-tile`, `stats`, `layout`, `palette`, `constants`), `rules/energy.ts`, types in `share.type.ts`; `Card.vue` script 75 -> 22 lines, its data in `useWeekShareCardData.ts`.
+- Perf: every extracted module is reached only from the lazily loaded cards (dynamic imports and `defineAsyncComponent` untouched); no drawing module is imported by an entry-chunk file.
+- Tests: a recording 2D context (`infrastructure/ui/testing/recordingContext.ts`) checks every drawing function call by call; one test per extracted rule, plus `useCardRedraw` and `useCardExport`.
+- Deferred: `weekShare/components/Dialog.vue` (its `isSharing` plus `run` pair duplicates the monthly card's; sharing it means a third composable for six lines); `useMicroGap`, `useMonthlyRecap`, `useProgressionTable`, `useBudgetEfficiency` (outside this lot).
