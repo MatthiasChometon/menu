@@ -797,3 +797,4 @@ simulated LCP, so the -150 KB gz target is out of reach without dropping Nuxt UI
 - Profile (unthrottled trace, task x4): the cost is the entry chunk evaluation, the plugins, and one large mount-plus-flush task of about 230 scaled ms on `/composer`, plus the staged day cards on `/`.
 - Change: `useMountedStaged` (the `useMounted` flag raised from the staged queue, one task later) replaces `useMounted` in the pages and components that draw more once the browser is there; `MenuHeader` and `MenuBottomNav` hydrate on idle. SSR HTML unchanged.
 - Local proxy (median of 7): `/` 220 -> 182, `/composer` 271 -> 223, `/courses` 200 -> 186. CI medians to be recorded below.
+- Push 1 failed the entry-script gate (157533 B gzipped over 157000 B): the idle-hydration wrappers of the header and bottom nav added bytes to the entry. They are reverted; only the staged mounted flag stays (156470 B).

@@ -66,7 +66,7 @@ useHead({
     <NuxtLoadingIndicator color="var(--ui-primary)" :throttle="0" />
     <UiAppShell>
       <template #header>
-        <LazyMenuHeader hydrate-on-idle />
+        <MenuHeader />
       </template>
       <NuxtPage />
 
@@ -82,7 +82,7 @@ useHead({
       <WeekShareButton />
       <LazyWeekShareDialog v-if="weekShareOpened" />
       <template #footer>
-        <LazyMenuBottomNav hydrate-on-idle />
+        <MenuBottomNav />
       </template>
     </UiAppShell>
     <LazyUToaster v-if="toasterOpened" />
