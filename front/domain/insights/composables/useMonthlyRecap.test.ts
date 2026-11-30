@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { WeekAdherence } from '../../menu/types/adherence.type';
-import type { Menu, Recipe } from '../../menu/types/menu.type';
+import type { Recipe } from '../../menu/types/recipe.type';
+import type { Menu } from '../../menu/types/week.type';
 import type { WeightEntry } from '../../weight/types/weight.type';
 
 const weigh = (date: string, kg: number): WeightEntry => ({ id: date, date, kg });

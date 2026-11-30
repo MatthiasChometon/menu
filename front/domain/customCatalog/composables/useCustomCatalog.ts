@@ -1,6 +1,8 @@
 import { CustomRecipeSlot } from '#gql/default';
 import type { CustomFood, CustomRecipe } from '../types/customCatalog.type';
-import type { Food, Micros, Recipe, RecipeSlot } from '../../menu/types/menu.type';
+import type { Food } from '../../menu/types/food.type';
+import type { Micros } from '../../menu/types/micros.type';
+import type { Recipe, RecipeSlot } from '../../menu/types/recipe.type';
 
 type UseCustomCatalog = {
   recipeSlots: readonly RecipeSlot[];

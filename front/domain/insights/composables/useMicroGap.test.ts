@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { Day, Food, Macros, Menu, Micros } from '../../menu/types/menu.type';
+import type { Food } from '../../menu/types/food.type';
+import type { Macros } from '../../menu/types/macros.type';
+import type { Day } from '../../menu/types/meal.type';
+import type { Micros } from '../../menu/types/micros.type';
+import type { Menu } from '../../menu/types/week.type';
 
 const emptyMicros = (overrides: Partial<Micros> = {}): Micros => ({
   iron: 0,

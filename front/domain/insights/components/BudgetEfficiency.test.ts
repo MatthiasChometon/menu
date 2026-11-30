@@ -1,7 +1,10 @@
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime';
 import { beforeEach, describe, expect, it } from 'vitest';
 import BudgetEfficiency from './BudgetEfficiency.vue';
-import type { Day, DayKey, Food, MealSlot, Menu, Recipe } from '../../menu/types/menu.type';
+import type { Food } from '../../menu/types/food.type';
+import type { Day, DayKey, MealSlot } from '../../menu/types/meal.type';
+import type { Recipe } from '../../menu/types/recipe.type';
+import type { Menu } from '../../menu/types/week.type';
 
 const menuWith = (
   weekOf: string,

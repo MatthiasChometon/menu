@@ -1,4 +1,6 @@
-import type { LocalizedSteps, LocalizedText, Macros, Micros } from './menu.type';
+import type { LocalizedSteps, LocalizedText } from './localized.type';
+import type { Macros } from './macros.type';
+import type { Micros } from './micros.type';
 
 export type RawFood = Macros & {
   name: LocalizedText;

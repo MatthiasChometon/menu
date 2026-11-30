@@ -1,4 +1,4 @@
-import type { Aisle, Food } from '../types/menu.type';
+import type { Aisle, Food } from '../types/food.type';
 
 // Filled by plugins/loadCatalog.ts, from its own chunk, before the app mounts:
 // the entry script does not carry the JSON. Reactive so a signed-in reader's

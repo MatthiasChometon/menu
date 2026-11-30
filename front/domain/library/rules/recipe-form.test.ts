@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CustomRecipe, CustomRecipeDraft } from '../../customCatalog/types/customCatalog.type';
-import type { FoodQuantity } from '../../menu/types/menu.type';
+import type { FoodQuantity } from '../../menu/types/food.type';
 import {
   appendedTo,
   blankRow,

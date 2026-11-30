@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { keeps, leftover } from './pantryStock';
-import type { Aisle, Food } from '../../menu/types/menu.type';
+import type { Aisle, Food } from '../../menu/types/food.type';
 
 const food = (id: string, aisle: Aisle): Food => ({
   id,

@@ -1,4 +1,4 @@
-import type { MicroKey, Micros } from '../types/menu.type';
+import type { MicroKey, Micros } from '../types/micros.type';
 
 export const MICRO_KEYS: readonly MicroKey[] = [
   'omega3',

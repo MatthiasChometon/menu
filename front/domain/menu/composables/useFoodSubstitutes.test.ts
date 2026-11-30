@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Food } from '../types/menu.type';
+import type { Food } from '../types/food.type';
 
 const { gramsEquivalentTo, substitutesFor } = useFoodSubstitutes();
 

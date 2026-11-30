@@ -1,4 +1,5 @@
-import type { FoodQuantity, Recipe } from '../types/menu.type';
+import type { FoodQuantity } from '../types/food.type';
+import type { Recipe } from '../types/recipe.type';
 
 type UseRecipeQuantities = {
   /** A recipe's ingredients at the grammes it is written with. An ingredient the

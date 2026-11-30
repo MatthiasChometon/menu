@@ -1,5 +1,8 @@
 import { daysFrom } from '../../planner/rules/window';
-import type { Day, FoodQuantity, Macros, Menu } from '../types/menu.type';
+import type { FoodQuantity } from '../types/food.type';
+import type { Macros } from '../types/macros.type';
+import type { Day } from '../types/meal.type';
+import type { Menu } from '../types/week.type';
 
 // Turns a week somebody composed into the same Menu shape the rest of the app
 // reads — but with the grammes worked out here rather than stored. A composition

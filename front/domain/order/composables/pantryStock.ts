@@ -1,4 +1,4 @@
-import type { Food } from '../../menu/types/menu.type';
+import type { Food } from '../../menu/types/food.type';
 
 // What does not keep from one week to the next: no point counting leftover
 // salmon or salad as stock.

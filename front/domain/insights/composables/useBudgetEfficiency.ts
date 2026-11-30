@@ -1,4 +1,6 @@
-import type { Macros, Menu, Recipe } from '../../menu/types/menu.type';
+import type { Macros } from '../../menu/types/macros.type';
+import type { Recipe } from '../../menu/types/recipe.type';
+import type { Menu } from '../../menu/types/week.type';
 
 export type RecipeValue = { recipe: Recipe; proteinPerEuro: number };
 export type BudgetHistoryPoint = { weekOf: string; totalPrice: number };

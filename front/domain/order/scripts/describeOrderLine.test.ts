@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { orderLine } from '../composables/orderLines';
 import { describeOrderLine } from './describeOrderLine';
-import type { Food } from '../../menu/types/menu.type';
+import type { Food } from '../../menu/types/food.type';
 
 const rice = { id: 'rice', unit: 'g', pricePerKg: 0 } as unknown as Food;
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { BudgetHistoryPoint, RecipeValue } from '../composables/useBudgetEfficiency';
-import type { Menu } from '../../menu/types/menu.type';
+import type { Menu } from '../../menu/types/week.type';
 
 const { menu } = defineProps<{ menu: Menu | undefined }>();
 

@@ -1,4 +1,5 @@
-import type { FoodQuantity, Macros } from '../types/menu.type';
+import type { FoodQuantity } from '../types/food.type';
+import type { Macros } from '../types/macros.type';
 
 type Nutrition = {
   macrosOfQuantities: (quantities: FoodQuantity[]) => Macros;

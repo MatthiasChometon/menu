@@ -1,5 +1,5 @@
 import seasoningData from '~~/domain/menu/content/seasonings.json';
-import type { Recipe, Seasoning } from '../types/menu.type';
+import type { Recipe, Seasoning } from '../types/recipe.type';
 
 const { buildSeasoningCatalog, freshSeasonings } = useCatalogBuilder();
 const catalog = buildSeasoningCatalog(seasoningData);

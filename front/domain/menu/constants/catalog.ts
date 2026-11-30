@@ -1,4 +1,5 @@
-import type { Aisle, RecipeSlot } from '../types/menu.type';
+import type { Aisle } from '../types/food.type';
+import type { RecipeSlot } from '../types/recipe.type';
 
 /** The shop aisles in the order a round of the shop visits them. */
 export const AISLE_ORDER: readonly Aisle[] = [

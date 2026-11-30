@@ -1,19 +1,10 @@
 import { DAY_ORDER, MEAL_ORDER } from '../constants/menu-order';
 import { useNutrition } from '../composables/useNutrition';
-import type {
-  Day,
-  DayKey,
-  FoodQuantity,
-  Macros,
-  Meal,
-  MealSlot,
-  Menu,
-  MenuCatalog,
-  RawMeal,
-  RawMenu,
-  Recipe,
-  ShoppingLine,
-} from '../types/menu.type';
+import type { FoodQuantity } from '../types/food.type';
+import type { Macros } from '../types/macros.type';
+import type { Day, DayKey, Meal, MealSlot } from '../types/meal.type';
+import type { Recipe } from '../types/recipe.type';
+import type { Menu, MenuCatalog, RawMeal, RawMenu, ShoppingLine } from '../types/week.type';
 import type { DaysSummary } from '../types/menu-builder.type';
 
 const { macrosOfQuantities, sumMacros } = useNutrition();

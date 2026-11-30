@@ -1,4 +1,4 @@
-import type { Macros, MacroTolerance, Verdict } from '../types/menu.type';
+import type { Macros, MacroTolerance, Verdict } from '../types/macros.type';
 
 type Target = {
   toleranceFor: (macro: keyof Macros, tolerance: MacroTolerance) => number;

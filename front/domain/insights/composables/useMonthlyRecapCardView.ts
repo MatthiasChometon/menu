@@ -1,4 +1,4 @@
-import type { Menu } from '../../menu/types/menu.type';
+import type { Menu } from '../../menu/types/week.type';
 import type { MonthlyCardData } from '../types/monthly-card.type';
 import { budgetValueOf, weightValueOf } from '../rules/monthly-card-values';
 import type { MonthlyRecap } from './useMonthlyRecap';

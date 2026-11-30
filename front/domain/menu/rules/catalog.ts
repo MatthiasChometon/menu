@@ -1,5 +1,7 @@
 import { AISLE_ORDER, RECIPE_SLOTS } from '../constants/catalog';
-import type { Aisle, Food, Micros, Recipe, RecipeSlot, Seasoning, Unit } from '../types/menu.type';
+import type { Aisle, Food, Unit } from '../types/food.type';
+import type { Micros } from '../types/micros.type';
+import type { Recipe, RecipeSlot, Seasoning } from '../types/recipe.type';
 import type { RawFood, RawRecipe, RawSeasoning } from '../types/raw-catalog.type';
 
 const toMicros = (raw: Partial<Micros> | undefined): Micros => ({

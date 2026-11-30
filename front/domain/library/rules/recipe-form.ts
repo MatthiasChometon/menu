@@ -1,5 +1,5 @@
 import type { CustomRecipe, CustomRecipeDraft } from '../../customCatalog/types/customCatalog.type';
-import type { FoodQuantity } from '../../menu/types/menu.type';
+import type { FoodQuantity } from '../../menu/types/food.type';
 import { RECIPE_FORM_DEFAULTS } from '../constants/recipe-form';
 import type { IngredientRow } from '../types/recipe-form.type';
 

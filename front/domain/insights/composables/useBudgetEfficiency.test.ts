@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { Day, Food, FoodQuantity, Macros, Menu, Recipe } from '../../menu/types/menu.type';
+import type { Food, FoodQuantity } from '../../menu/types/food.type';
+import type { Macros } from '../../menu/types/macros.type';
+import type { Day } from '../../menu/types/meal.type';
+import type { Recipe } from '../../menu/types/recipe.type';
+import type { Menu } from '../../menu/types/week.type';
 
 const macros = (protein: number): Macros => ({
   kcal: protein * 4,

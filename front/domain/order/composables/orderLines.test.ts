@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { orderLine } from './orderLines';
-import type { Food } from '../../menu/types/menu.type';
+import type { Food } from '../../menu/types/food.type';
 
 const food = (overrides: Partial<Food>): Food => ({
   id: 'x',
