@@ -4,7 +4,7 @@ const { groupsOf } = useShoppingGroups();
 const { eaters, isLoading: isLoadingEaters, isUnscaled, linesFor } = useShoppingQuantities();
 const { t } = useNuxtApp().$i18n;
 const localePath = useLocalePath();
-const isMounted = useMounted();
+const isMounted = useMountedStaged();
 
 const { pickedIds, toggle, clear } = useShoppingCart(selectedWeek);
 const { user } = useAuth();

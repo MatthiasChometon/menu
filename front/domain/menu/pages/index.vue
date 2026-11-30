@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const { menus, dayOrder } = useMenu();
-const isMounted = useMounted();
+const isMounted = useMountedStaged();
 const { t, locale } = useNuxtApp().$i18n;
 const localePath = useLocalePath();
 

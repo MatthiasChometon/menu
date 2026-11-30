@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const localePath = useLocalePath();
-const isMounted = useMounted();
+const isMounted = useMountedStaged();
 const { isDismissed: isOnboardingDismissed } = useOnboardingStatus();
 </script>
 

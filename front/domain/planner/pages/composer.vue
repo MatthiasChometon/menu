@@ -88,7 +88,7 @@ const { user } = useAuth();
 const { t, locale } = useNuxtApp().$i18n;
 const { macroShortLabel } = useMenuLabels();
 const localePath = useLocalePath();
-const isMounted = useMounted();
+const isMounted = useMountedStaged();
 
 const filledDays = computed((): PlannedDay[] =>
   days.value.filter((day): boolean => day.meals.length > 0),

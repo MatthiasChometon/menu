@@ -88,7 +88,7 @@ const dateLabel = computed((): string | undefined =>
 // Client-only, like the open card below: "now" on a prerendered page is the day
 // it was built, so before hydration nothing is greyed rather than the wrong
 // thing being greyed.
-const isMounted = useMounted();
+const isMounted = useMountedStaged();
 const isPast = computed((): boolean => {
   if (!isMounted.value || date === undefined || isToday) return false;
 
