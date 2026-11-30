@@ -22,7 +22,7 @@ export const useNextWeek = (): {
   weekAfter: (day: Date) => string;
 } => {
   const { menus } = useMenu();
-  const isMounted = useMounted();
+  const isMounted = useMountedStaged();
 
   // The build date is not the reader's date, so this waits for the browser.
   const weekOf = computed((): string | undefined =>
