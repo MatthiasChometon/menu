@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { isEligible, withExclusionToggled } from './usePlannerPreferences';
+import { isEligible, withExclusionToggled } from '../rules/preferences';
 
 describe('toggling an excluded kind', () => {
   it('adds a kind that was not excluded yet', () => {

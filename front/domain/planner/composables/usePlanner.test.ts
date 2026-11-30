@@ -1,6 +1,6 @@
 import { mockNuxtImport } from '@nuxt/test-utils/runtime';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { PlannedWeek } from '../types/planner.type';
+import type { PlannedWeek } from '../types/week.type';
 
 const { load, persist, user, reportError } = vi.hoisted(() => ({
   reportError: vi.fn<(context: string, error: unknown) => void>(),

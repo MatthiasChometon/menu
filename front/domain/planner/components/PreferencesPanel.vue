@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { DEFAULT_VARIETY_WINDOW_WEEKS } from '../composables/usePlannerHistory';
+import { DEFAULT_VARIETY_WINDOW_WEEKS } from '../constants';
 
 const open = defineModel<boolean>({ required: true });
 

@@ -1,10 +1,9 @@
+import { MAX_SWAP_PASSES } from '../constants';
 import { yieldToBrowser } from './yieldToBrowser';
 import type { PlannerDays } from './usePlannerDays';
 import type { PlannerScoring } from './usePlannerScoring';
 
 const { slotRecipes: SLOT_RECIPES } = usePlannerRules();
-
-const MAX_PASSES = 4;
 
 export type PlannerSwaps = {
   suggestFor: (day: PlannedDay) => DishSwap | undefined;
@@ -125,7 +124,7 @@ export const usePlannerSwaps = (
     isImproving.value = true;
     try {
       for (const key of windowDays.value) {
-        for (let pass = 0; pass < MAX_PASSES; pass += 1) {
+        for (let pass = 0; pass < MAX_SWAP_PASSES; pass += 1) {
           const swap = suggestFor(buildDay(key));
           if (swap === undefined) break;
           applySwap(swap);

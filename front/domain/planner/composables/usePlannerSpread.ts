@@ -1,4 +1,4 @@
-import type { ComposedWeekEntry } from './usePlannerHistory';
+import type { ComposedWeekEntry } from '../types/history.type';
 import type { PlannerDays } from './usePlannerDays';
 import type { PlannerSelection } from './usePlannerSelection';
 

@@ -1,13 +1,8 @@
-import { MAX_LENGTH, MIN_LENGTH } from './usePlannerWeek';
+import { chosenFrom } from '../rules/chosen-from';
+import { clampLength } from '../rules/window';
 import type { PlannerDays } from './usePlannerDays';
 import type { PlannerSelection } from './usePlannerSelection';
 import type { PlannerSpread } from './usePlannerSpread';
-
-const {
-  groupSlots: GROUP_SLOTS,
-  groupOrder: GROUP_ORDER,
-  limits: GROUP_LIMITS,
-} = usePlannerRules();
 
 export type PlannerSaving = {
   isSaving: Ref<boolean>;
@@ -23,25 +18,6 @@ export type PlannerSaving = {
   /** Moves the screen to another week, parking the current one's work. */
   switchWeek: (week: string, previous: string | undefined) => void;
 };
-
-// The dishes a stored week was built from, read back out of the days. The
-// account keeps the week, not the shortlist that produced it — and coming
-// back to a week with the grid empty reads as if the week had been lost.
-const chosenFrom = (stored: PlannedWeek): Partial<Record<RecipeSlot, string[]>> =>
-  Object.fromEntries(
-    GROUP_ORDER.map((group): [RecipeSlot, string[]] => [
-      group,
-      [
-        ...new Set(
-          Object.values(stored.days).flatMap((slots): string[] =>
-            GROUP_SLOTS[group]
-              .map((slot): string | undefined => slots[slot])
-              .filter((id): id is string => id !== undefined),
-          ),
-        ),
-      ].slice(0, GROUP_LIMITS[group].max),
-    ]),
-  );
 
 // What leaves the browser and what comes back: saving the week to the account,
 // reading it back, and parking one week's work while another is on screen.
@@ -121,7 +97,7 @@ export const usePlannerSaving = (
     // back so the window opens the size it was composed at, not the default.
     if (stored !== undefined) {
       const savedDays = Object.keys(stored.days).length;
-      if (savedDays > 0) length.value = Math.max(MIN_LENGTH, Math.min(MAX_LENGTH, savedDays));
+      if (savedDays > 0) length.value = clampLength(savedDays);
     }
     spreadFrom.value = stored === undefined ? '' : spreadSignature();
     savedAt.value = undefined;

@@ -1,20 +1,12 @@
+import { SLICE_BUDGET_MS, BUDGET_WEIGHT } from '../constants';
+import { budgetOveragePercent } from '../rules/budget';
+import { errorOf, gapOf } from '../rules/day-score';
+import { topRecommended, type RankedDish } from '../rules/ranking';
 import { slotsOnDay } from './usePlannerSpread';
 import type { PlannerDays } from './usePlannerDays';
 import type { PlannerSelection } from './usePlannerSelection';
 
 const { macroOrder: MACRO_ORDER, groupOrder: GROUP_ORDER, balanceTolerance } = usePlannerRules();
-
-// Protein counts double. Weighing every macro alike lets a swap trade protein
-// away to tidy up fat and carbohydrate, which on a bulk is the one trade not
-// worth making: the rest of the plan is built around the protein figure.
-const MACRO_WEIGHT: Partial<Record<keyof Macros, number>> = { protein: 2, kcal: 1.5 };
-
-// On the same percentage scale as a macro's gap, so it weighs into a
-// candidate's score without needing its own units. A budget nobody set
-// penalises nothing: the generator only leans on cost once the reader has
-// said what it should be. A soft lean, not a wall — a dish that fixes a
-// real macro shortfall can still outweigh a modest overspend.
-const BUDGET_WEIGHT = 1;
 
 export type PlannerScoring = {
   /** How far a day sits from its targets, only to rank candidates: smaller is
@@ -40,10 +32,6 @@ export type PlannerScoring = {
   ) => Promise<Set<string> | undefined>;
 };
 
-// A slice of ranking longer than this lets the page breathe before the next one:
-// a task past 50 ms is what the browser counts as blocking.
-const SLICE_BUDGET_MS = 25;
-
 // How a day, a dish or a whole selection measures against the targets and the
 // budget — everything that answers "is this better" without changing the plan.
 export const usePlannerScoring = (
@@ -60,27 +48,6 @@ export const usePlannerScoring = (
   // list is built from — never a separate estimate of it.
   const costOf = (day: PlannedDay): number =>
     priceOfQuantities(day.meals.flatMap((meal): FoodQuantity[] => meal.quantities));
-
-  const budgetOveragePercent = (cost: number): number => {
-    const budget = preferences.value.weeklyBudget;
-    if (budget === undefined) return 0;
-
-    return Math.max(0, ((cost - budget) / budget) * 100);
-  };
-
-  // Gaps already inside tolerance are discounted rather than ignored, so a swap
-  // still prefers the middle of the range to its edge.
-  const errorOf = (day: PlannedDay): number =>
-    day.verdicts.reduce(
-      (total, verdict): number =>
-        total +
-        (Math.abs(verdict.gapPercent) * (MACRO_WEIGHT[verdict.macro] ?? 1)) /
-          (verdict.isWithinTolerance ? 4 : 1),
-      day.isImpossible ? 100 : 0,
-    );
-
-  const gapOf = (day: PlannedDay, macro: keyof Macros): number =>
-    day.verdicts.find((verdict): boolean => verdict.macro === macro)?.gapPercent ?? 0;
 
   // What a selection would look like spread over the window, without touching
   // the plan itself — the same preview the balance and the budget are read
@@ -128,7 +95,7 @@ export const usePlannerScoring = (
     const macroError = simulated.reduce((total, day): number => total + errorOf(day), 0);
     const cost = simulated.reduce((total, day): number => total + costOf(day), 0);
 
-    return macroError + budgetOveragePercent(cost) * BUDGET_WEIGHT;
+    return macroError + budgetOveragePercent(cost, preferences.value.weeklyBudget) * BUDGET_WEIGHT;
   };
 
   // Not a hard ban — a dish eaten in a recent composed week is still allowed
@@ -215,22 +182,13 @@ export const usePlannerScoring = (
   const recommendedIn = (group: RecipeSlot): Set<string> => {
     const ranked = eligibleDishesFor(group)
       .filter((recipe): boolean => !(chosenDishes.value[group] ?? []).includes(recipe.id))
-      .map((recipe): { id: string; error: number } => ({
+      .map((recipe): RankedDish => ({
         id: recipe.id,
         error: scoreOf(group, recipe.id),
-      }))
-      .sort((left, right): number => left.error - right.error);
+      }));
 
-    return new Set(ranked.slice(0, 3).map((entry): string => entry.id));
+    return topRecommended(ranked);
   };
-
-  const topThree = (ranked: { id: string; error: number }[]): Set<string> =>
-    new Set(
-      [...ranked]
-        .sort((left, right): number => left.error - right.error)
-        .slice(0, 3)
-        .map((entry): string => entry.id),
-    );
 
   const recommendedInSlices = async (
     group: RecipeSlot,
@@ -239,7 +197,7 @@ export const usePlannerScoring = (
     const candidates = eligibleDishesFor(group).filter(
       (recipe): boolean => !(chosenDishes.value[group] ?? []).includes(recipe.id),
     );
-    const ranked: { id: string; error: number }[] = [];
+    const ranked: RankedDish[] = [];
     let sliceStart = performance.now();
     rankingDays = new Map();
 
@@ -259,7 +217,7 @@ export const usePlannerScoring = (
       rankingDays = undefined;
     }
 
-    return topThree(ranked);
+    return topRecommended(ranked);
   };
 
   return {

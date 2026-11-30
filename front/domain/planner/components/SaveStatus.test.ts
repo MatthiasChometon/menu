@@ -1,7 +1,7 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime';
 import { describe, expect, it } from 'vitest';
 import SaveStatus from './SaveStatus.vue';
-import type { SaveState } from '../types/planner.type';
+import type { SaveState } from '../types/save.type';
 
 const propsFor = (
   state: SaveState,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { daysFrom, usePlannerWeek, weeksFrom, weekToCompose } from './usePlannerWeek';
+import { daysFrom, weeksFrom, weekToCompose } from '../rules/window';
 
 // A Thursday: a window starts on the day itself now, so this is day zero.
 const THURSDAY = new Date('2026-08-20T12:00:00Z');

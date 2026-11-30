@@ -1,12 +1,5 @@
+import { HOUSEHOLD_TOLERANCE, MOST_GAPS_WORTH_NAMING } from '../constants';
 import type { Eater } from '../../profile/composables/useHouseholdQuantities';
-
-// Wider than the composer's own five percent: portions are rounded to the
-// gramme for each person, and a household of four accumulates that rounding.
-// Flagging it would blame the reader for arithmetic they cannot change.
-const HOUSEHOLD_TOLERANCE = 8;
-
-// Past two, a list stops being read and starts being skipped.
-const MOST_GAPS_WORTH_NAMING = 2;
 
 export type EaterVerdict = {
   eater: Eater;
