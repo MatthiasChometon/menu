@@ -19,7 +19,7 @@ const SIZES: Record<string, number> = {
 const SUPERSAMPLE = 4;
 
 // The icon at `size`px, drawn 4x then resized down for crisp edges.
-export const drawIcon = async (size: number): Promise<Buffer> => {
+const drawIcon = async (size: number): Promise<Buffer> => {
   const big = size * SUPERSAMPLE;
   const canvas = createCanvas(big, big);
   const ctx = canvas.getContext('2d');

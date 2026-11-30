@@ -9,7 +9,7 @@ import type { DaysSummary } from '../types/menu-builder.type';
 
 const { macrosOfQuantities, sumMacros } = useNutrition();
 
-export const toQuantities = (foods: Record<string, number>, catalog: MenuCatalog): FoodQuantity[] =>
+const toQuantities = (foods: Record<string, number>, catalog: MenuCatalog): FoodQuantity[] =>
   Object.entries(foods)
     .map(([id, grams]): FoodQuantity | undefined => {
       const food = catalog.foodOf(id);

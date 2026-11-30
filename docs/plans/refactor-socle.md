@@ -65,6 +65,7 @@ Status per lot: `impl` implementer PR open · `review` LGTM · `ci` green · `ok
 | M15 | Performance: k6 suite on every API operation with failing per-operation budgets chosen from UX rules, full profiles weekly, time budgets in the back e2e tests (median + SQL query count), Playwright screen timings, Vitest timeouts and benches, Lighthouse CI budgets (section "Performance lot") | — |
 | M16 | Testing layout (maintainer decision 2026-11-29): every file that only serves tests lives in `<slice>/testing/` (shared ones in `infrastructure/testing/`), and the back tests send real `.graphql` documents, validated against the generated schema, instead of exported query strings | — |
 | M12 | Final pass: duplicates across slices, dead code / unused dependencies (`knip`), README and docs up to date, final PR to `main` | — |
+| M12b | Final pass, second half: front/extension test-only files into `testing/` (rest of M16), dead exports and unused dependencies, README, plan boxes | — |
 
 - [x] M1 — impl · review · ci · ok · merged (PR #2, dd84bec)
 - [x] M2 — impl · review · ci · ok · merged (PR #3, 4759525)
@@ -80,15 +81,16 @@ Status per lot: `impl` implementer PR open · `review` LGTM · `ci` green · `ok
 - [x] M11 — impl · review · ci · ok · merged (PR #15, 1aa82aa; deploy the back before the extension); also from M14: `claim`/`report`/`finish` and the carrefour PATCH retried with a server-checked idempotency key, or the reason recorded
 - [x] M13 — impl · review · ci · ok · merged (PR #21, 303a9b0)
 - [ ] M15 — impl · review · ci · ok · merged (after M13; before M12)
-- [ ] M16 — impl · review · ci · ok · merged (back done in the PR on `refactor/socle-testing`; front part deferred until PR #23 (M15 front) is merged, see the journal)
+- [x] M16 — impl · review · ci · ok · merged (back in the PR on `refactor/socle-testing`; front part done in M12b)
+- [ ] M12b — impl · review · ci · ok · merged (PR on `refactor/socle-m12b`, not merged; the maintainer ticks M12 at the final merge)
 - [ ] M12 — impl · review · ci · ok · merged; also from M14: mail and push sends retried with an idempotency key, or recorded as not needed (duplicate acceptable); also (maintainer decision 2026-11-26): no personal first name left in test fixtures or design docs (`front/**/*.test.ts` household and ingredient fixtures, `docs/conception-courses.md`), neutral names instead
-- [ ] F1 — front `domain/planner` split, one file = one responsibility (PR on `refactor/socle-split-f1`, not merged)
-- [ ] F2 — front `domain/planner` components and page split (PR on `refactor/socle-split-f2`, not merged)
-- [ ] F3 — front `domain/menu` split, one file = one responsibility (PR on `refactor/socle-split-f3`, not merged)
-- [ ] F4 — front canvas cards and sharing split (PR on `refactor/socle-split-f4`, not merged)
-- [ ] F5 — front library, recipe and shopping split (PR on `refactor/socle-split-f5`, not merged)
-- [ ] F6 — front order setup, batch, profile, weight and today split (PR on `refactor/socle-split-f6`, not merged)
-- [ ] F7 — types, api interceptors, dynamic layers, scripts, warm images, admin lists and legal document split (PR on `refactor/socle-split-f7`, not merged)
+- [x] F1 — front `domain/planner` split, one file = one responsibility (merged, PR #35)
+- [x] F2 — front `domain/planner` components and page split (merged, PR #36)
+- [x] F3 — front `domain/menu` split, one file = one responsibility (merged, PR #37)
+- [x] F4 — front canvas cards and sharing split (merged, PR #38)
+- [x] F5 — front library, recipe and shopping split (merged, PR #39)
+- [x] F6 — front order setup, batch, profile, weight and today split (merged, PR #40)
+- [x] F7 — types, api interceptors, dynamic layers, scripts, warm images, admin lists and legal document split (merged, PR #41)
 - [ ] Final PR `refactor/socle` → `main` opened, left for the maintainer
 
 ## Performance lot (M15) — load tests and time budgets that fail
@@ -864,3 +866,15 @@ simulated LCP, so the -150 KB gz target is out of reach without dropping Nuxt UI
 - Tests: `legal-sections` rule test added; existing tests of the touched folders pass locally, component tests are left to CI (`setCustomIconsLoader is not defined`).
 - Checked: `nuxt typecheck` (only the known `useApi` and `pruneCss` errors), eslint and prettier on the touched files.
 - Deferred: `useLegalDocument` and `useReportDate` have no dedicated test (covered by `Document.test.ts` and the page tests); the status buttons of the two admin pages stay duplicated in each item.
+
+### 2026-11-30 - M12b (front/extension testing layout, dead code, docs)
+
+- **M16 front, done (`git mv`, contents unchanged):** `budgets.ts`, `measure.ts`, `probes.ts`, `screens.ts`, `stubApi.ts` and `mock-api.cjs` (with its test `mockApi.test.ts`) moved from `front/infrastructure/performance/` to `front/infrastructure/performance/testing/`. Paths updated: the imports of `screens.perf.test.ts` and `measure.ts` (calibration, menu fixture), `startServerCommand` in `lighthouserc.cjs`. Budgets, thresholds, baselines and calibration: not touched. `summarize-lighthouse.cjs` and `check-lighthouse-hosts.cjs` stay where they are: they are CI report tools read by path in `perf-front.yml`, not test aids. `front/vitest.config.ts` and `extension/vitest.config.ts` now exclude `**/testing/**` from coverage (as the back already does). The extension has no test-only file outside tests; the front has none left outside `testing/` (checked by listing the non-test files that only tests import).
+- **Dead code:** `knip` is neither a dependency nor configured in back, front or extension, and `pnpm dlx` is forbidden, so it was not run (recorded; adding it as a dev dependency is a decision for the maintainer). Replaced by two throwaway scripts (every export, and every dependency, searched in all files of its package, tests and configs included). Result: no dead file, no dead export (an apparent one, the `bridgeMessages` guards, is used by `extension/domain/pairing/bridge.ts`). Thirty-odd exports used nowhere outside their own file (mostly types and constants) lost their `export` keyword. Exports used only by tests were kept (`retryAfterMs`, `GraphQLClient`, `plainButtonLooks`...). **Dependencies:** none removed. The four candidates are peers of another tool: `@as-integrations/fastify` (Nest Apollo on Fastify), `@vueuse/core` (peer of `@vueuse/nuxt`), `happy-dom` (Nuxt test environment), `jiti` (ESLint TypeScript config); icon sets are read through `i-lucide-*` and `i-simple-icons-*` names. `pnpm-lock.yaml` untouched.
+- **Docs:** README says how slices name their files and where `testing/` lives; the structure block mentions `infrastructure/performance/testing/`. Plan boxes F1-F7 (#35-#41) and M16 ticked. M12 stays unticked.
+- **Deferred, owner: maintainer (M12 final merge)**, exit conditions copied:
+  (1) `exactOptionalPropertyTypes`: flag on in `strictnessFlags` with `nuxt typecheck` at 0 (about 35 domain errors, 14 in generated `.nuxt/gql/default.ts`, 1 in `eslint.config.ts`).
+  (2) Local-midnight dates (`menu/DayCard.vue` `dateLabel`/`isPast`, `menu/pages/index.vue` `dateOf`, `WeekPicker.dateOf`, `useWeekStatus` `isWithin`/`statusOf`/`dayIndexOf`, the demo-menu lookup in `useToday`): the day travels as a 'YYYY-MM-DD' string and is formatted with `timeZone: 'Europe/Paris'` (the Paris helpers of `infrastructure/calendar`).
+  (3) `null` to `undefined` at the GraphQL boundary (order and shopping `!= null`, `number | null`): the front GraphQL types are mapped to `undefined` at the API boundary, none left outside generated code.
+  (4) M5 regression of 1 px (week-light mobile 3281 vs 3280; batch-light tablet 5614 vs 5613, desktop 5550 vs 5549): the three baselines match on the generated site with no baseline change, or the extra pixel is attributed to a named element and accepted by the coordinator. Not investigated here (no local generate, per the lot rules).
+- **Checked:** back `tsc --noEmit`, extension `tsc --noEmit` (after `wxt prepare`), front `nuxt typecheck` (only the known `useApi` and `pruneCss` errors), eslint and prettier on the touched files, extension tests (81), back tests of the touched slices (100), front unit tests of the touched folders.

@@ -16,7 +16,7 @@ export type ReportedEvent = JobEventDetails & {
   eventId?: string | undefined;
 };
 
-export type JobReport = {
+type JobReport = {
   productsCents?: number | undefined;
   deliveryFeesCents?: number | undefined;
   shortOfMinimumCents?: number | undefined;

@@ -1,6 +1,6 @@
 import type { ImprovementImportance } from '#gql/default';
 
-export type SuggestionState = 'writing' | 'sending' | 'sent' | 'failed';
+type SuggestionState = 'writing' | 'sending' | 'sent' | 'failed';
 
 // Shared so the account menu and any button open the same dialog: two ways in,
 // one conversation. The sibling of useBugReport — one says something is broken,

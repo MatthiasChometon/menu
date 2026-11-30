@@ -24,7 +24,7 @@ export const retryAfterMs = (
   return Number.isNaN(date) ? undefined : Math.max(0, date - now);
 };
 
-export type BackoffOptions = {
+type BackoffOptions = {
   baseDelayMs: number;
   maxDelayMs: number;
   random: () => number;

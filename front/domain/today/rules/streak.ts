@@ -1,6 +1,6 @@
 import { REMINDER_IDS } from '../constants';
 
-export type ReminderRecords = Record<string, ReminderId[]>;
+type ReminderRecords = Record<string, ReminderId[]>;
 
 export const isDayComplete = (records: ReminderRecords, dateKey: string): boolean =>
   REMINDER_IDS.every((id): boolean => (records[dateKey] ?? []).includes(id));

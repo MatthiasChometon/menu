@@ -1,4 +1,4 @@
-export type WeightDelta = { label: string; isGain: boolean };
+type WeightDelta = { label: string; isGain: boolean };
 
 // Against the weigh-in right before it, signed so a glance says "gaining" or
 // "losing" without reading the digits. Undefined for the oldest entry, which has

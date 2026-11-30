@@ -1,4 +1,5 @@
 import { defineVitestConfig } from '@nuxt/test-utils/config';
+import { coverageConfigDefaults } from 'vitest/config';
 
 // Read when the Nuxt test environment builds its config, so it has to be set
 // before that: an absolute base URL sends every call out of the test server,
@@ -18,6 +19,10 @@ export default defineVitestConfig({
     include: ['domain/**/*.test.ts', 'infrastructure/**/*.test.ts'],
     exclude: ['**/node_modules/**', '**/*visual.test.ts', '**/*e2e.test.ts', '**/*perf.test.ts'],
     benchmark: { include: ['domain/**/*.bench.ts'] },
+    coverage: {
+      // Test-only helpers (stub APIs, probes, harnesses) are not code under test.
+      exclude: [...coverageConfigDefaults.exclude, '**/testing/**'],
+    },
     // The Nuxt test environment boots a full app; 10s is not enough on a loaded machine.
     hookTimeout: 60_000,
     // Same reasoning for individual tests: mountSuspended/renderSuspended can pass

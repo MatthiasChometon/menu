@@ -8,7 +8,7 @@ let loading: Promise<SentryModule> | undefined;
 let initialised: Promise<SentryModule> | undefined;
 let options: SentryOptions | undefined;
 
-export const loadSentry = (): Promise<SentryModule> => {
+const loadSentry = (): Promise<SentryModule> => {
   loading ??= import('./sentry');
 
   return loading;

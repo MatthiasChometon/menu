@@ -1,5 +1,5 @@
 import { devices, type Browser, type Page } from '@playwright/test';
-import { readCalibration } from '../../perf-calibration.cjs';
+import { readCalibration } from '../../../perf-calibration.cjs';
 import { installProbes, type ProbeWindow } from './probes';
 import { stubApi, type Reader } from './stubApi';
 

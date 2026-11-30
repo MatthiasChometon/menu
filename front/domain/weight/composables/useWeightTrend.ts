@@ -1,8 +1,8 @@
 import type { WeightEntry } from '../types/weight.type';
 import { chronological } from '../rules/chronological';
 
-export type TrendPoint = { date: string; kg: number };
-export type TargetPoint = { date: string; minKg: number; maxKg: number };
+type TrendPoint = { date: string; kg: number };
+type TargetPoint = { date: string; minKg: number; maxKg: number };
 
 const MOVING_AVERAGE_WINDOW = 3;
 

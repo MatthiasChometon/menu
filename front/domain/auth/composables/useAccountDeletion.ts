@@ -1,5 +1,5 @@
 /** Why the deletion did not happen, in terms the dialog can act on. */
-export type DeletionFailure = 'password' | 'unknown';
+type DeletionFailure = 'password' | 'unknown';
 
 export const useAccountDeletion = (): {
   password: Ref<string>;

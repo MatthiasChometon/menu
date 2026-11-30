@@ -1,4 +1,4 @@
-export type VerificationOutcome = 'signed-in' | 'expired' | 'missing' | 'unavailable';
+type VerificationOutcome = 'signed-in' | 'expired' | 'missing' | 'unavailable';
 
 /** Spends the link from the message and signs the reader in. A link that does
  *  not work is one answer, because the API deliberately refuses to say whether

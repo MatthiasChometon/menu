@@ -1,8 +1,8 @@
 import { expect, test, type Browser } from '@playwright/test';
-import { BUDGETS, PASSES } from './budgets';
-import { median, openScreen, readProbe, waitForMain, type Screen } from './measure';
-import type { ProbeWindow } from './probes';
-import { SCREENS } from './screens';
+import { BUDGETS, PASSES } from './testing/budgets';
+import { median, openScreen, readProbe, waitForMain, type Screen } from './testing/measure';
+import type { ProbeWindow } from './testing/probes';
+import { SCREENS } from './testing/screens';
 
 // Timing tests on the built site (`pnpm generate`, served as deployed), the API stubbed,
 // a mid-tier mobile emulated by a 4x CPU slowdown. Every assertion reads the median of

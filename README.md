@@ -66,6 +66,12 @@ paired browser is online, a run simply waits instead of failing.
   `infrastructure/`, with a strict one-way dependency (`infrastructure ↛ domain`). On
   the front, each slice is a real Nuxt **layer**; on the back, Drizzle uses one table
   per slice with auto-discovery.
+- **One file, one responsibility.** A slice names each file after the one thing it holds:
+  `resolver.ts` is the resolver class only, pure front logic lives in `rules/<subject>.ts`,
+  types in `*.type.ts`, constants in `constants.ts`. Whatever only serves tests (harness,
+  builders, fixtures, stub APIs, GraphQL test documents) sits in the slice's `testing/`
+  folder, or in `infrastructure/testing/` when shared; coverage and production builds
+  leave `testing/` out.
 - **Typed end to end.** The GraphQL schema is generated code-first on the back and the
   front's client + types are generated from it, so a breaking change is a compile error,
   not a runtime surprise.
@@ -107,7 +113,8 @@ extension separately with `cd extension && pnpm install && pnpm build` (`.output
 ```
 menu/
 ├─ front/       Nuxt app       (Nuxt UI · Tailwind · i18n · PWA; menu data in front/domain/menu/content/;
-│               │              tooling in the slices' scripts/ folders)
+│               │              tooling in the slices' scripts/ folders;
+│               │              timing and Lighthouse helpers in infrastructure/performance/testing/)
 ├─ back/        NestJS API     (Fastify · Apollo GraphQL · Drizzle/Postgres; accounts & profiles)
 ├─ extension/   WXT extension  (Chrome + Firefox; auto-fills the grocery basket)
 └─ ops/         Deployment     (Netlify Action + o2switch self-deploy cron)

@@ -98,7 +98,7 @@ export type ReportedEvent = {
   detail?: string;
 };
 
-export type Outcome = 'SUCCEEDED' | 'FAILED' | 'BLOCKED';
+type Outcome = 'SUCCEEDED' | 'FAILED' | 'BLOCKED';
 
 export type Sighting = {
   foodId: string;

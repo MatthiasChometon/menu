@@ -1,4 +1,4 @@
-export type WorkflowNode = { inputs: Record<string, unknown> };
+type WorkflowNode = { inputs: Record<string, unknown> };
 export type Workflow = Record<string, WorkflowNode>;
 
 const CRC_TABLE = ((): Uint32Array => {

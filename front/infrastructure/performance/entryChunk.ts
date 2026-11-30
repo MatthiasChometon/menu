@@ -12,7 +12,7 @@ export const entryScriptOf = (html: string): string | undefined => ENTRY_SCRIPT.
 // but in the recipe catalogue, so finding it in the entry script means the catalogue is back.
 const STEP_REFERENCE = /\|[A-Za-z]+\}/;
 
-export const catalogueMarkerOf = (recipesJson: string): string | undefined =>
+const catalogueMarkerOf = (recipesJson: string): string | undefined =>
   STEP_REFERENCE.exec(recipesJson)?.[0];
 
 export const entryChunkProblemsOf = (

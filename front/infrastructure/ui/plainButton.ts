@@ -39,7 +39,7 @@ const looks = {
     'text-error hover:bg-error/10 active:bg-error/10 outline-error/25 focus-visible:outline-3 disabled:bg-transparent aria-disabled:bg-transparent dark:disabled:bg-transparent dark:aria-disabled:bg-transparent',
 } as const;
 
-export type PlainButtonLook = keyof typeof looks;
+type PlainButtonLook = keyof typeof looks;
 
 // Every combination the app draws, as [color, variant]; the test walks this list.
 export const plainButtonLooks = Object.keys(looks).map(

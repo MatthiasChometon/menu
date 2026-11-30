@@ -1,8 +1,8 @@
 import type { WeightEntry } from '../types/weight.type';
 
 export type ChartPoint = { x: number; y: number };
-export type ChartDomain = { minDate: string; maxDate: string };
-export type ChartRange = { min: number; max: number };
+type ChartDomain = { minDate: string; maxDate: string };
+type ChartRange = { min: number; max: number };
 export type YTick = { y: number; label: string };
 export type XTick = { x: number; label: string; anchor: 'start' | 'middle' | 'end' };
 

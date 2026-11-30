@@ -1,4 +1,4 @@
-export type ResetOutcome = 'signed-in' | 'expired' | 'missing' | 'refused' | 'unavailable';
+type ResetOutcome = 'signed-in' | 'expired' | 'missing' | 'refused' | 'unavailable';
 
 /** Sets a new password from the link in the message, and signs the reader in.
  *  Unknown, spent and expired links all come back as one answer, because the

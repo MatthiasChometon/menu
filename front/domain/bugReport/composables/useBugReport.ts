@@ -1,6 +1,6 @@
 import type { BugSeverity } from '#gql/default';
 
-export type ReportState = 'writing' | 'sending' | 'sent' | 'failed';
+type ReportState = 'writing' | 'sending' | 'sent' | 'failed';
 
 // Shared so the floating button and the account menu open the same dialog:
 // two ways in, one conversation.
